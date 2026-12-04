@@ -67,6 +67,7 @@ export class TableroComponent implements OnInit {
   edRecogida = '';
   edTelAlt = '';
   edNotas = '';
+  private datosOriginales: LineaPayload | null = null;
 
   readonly pantalla = inject(PantallaService);
   private readonly route = inject(ActivatedRoute);
@@ -370,6 +371,8 @@ export class TableroComponent implements OnInit {
     } else {
       this.clienteSelec.set(null);
     }
+    this.datosOriginales = null;
+    const originales = this.datosPanel();
 
     this.edPiezas = [{ descripcion: linea.problema_o_pieza ?? '', importe: linea.importe }];
     this.piezasLinea = [];
@@ -385,6 +388,7 @@ export class TableroComponent implements OnInit {
               importe: p.importe === null || p.importe === undefined ? null : Number(p.importe),
             }))
           : [{ descripcion: l.problema_o_pieza ?? '', importe: l.importe }];
+        this.datosOriginales = { ...originales, piezas: this.edPiezasLimpias() };
         this.edPiezasCargando.set(false);
       },
       error: () => this.edPiezasCargando.set(false),
@@ -399,7 +403,7 @@ export class TableroComponent implements OnInit {
   }
 
   cambiarEstado(opt: EstadoDef, linea: Linea): void {
-    if (this.esEstadoActual(opt, linea)) return;
+    if (this.guardando() || this.esEstadoActual(opt, linea)) return;
 
     const payload: LineaPayload = {
       fase: opt.fase,
@@ -488,8 +492,8 @@ export class TableroComponent implements OnInit {
       .filter((p) => p.descripcion !== '');
   }
 
-  guardarDatos(linea: Linea): void {
-    const payload: LineaPayload = {
+  private datosPanel(): LineaPayload {
+    return {
       modelo: this.edModelo || null,
       piezas: this.edPiezasLimpias(),
       tipo_cobro: this.edTipoCobro,
@@ -498,10 +502,33 @@ export class TableroComponent implements OnInit {
       notas: this.edNotas || null,
       cliente_id: this.clienteSelec()?.id ?? null,
     };
+  }
+
+  private cambiosPanel(): LineaPayload {
+    const originales = this.datosOriginales;
+    if (!originales) return {};
+    const actuales = this.datosPanel();
+    const cambios: Record<string, unknown> = {};
+    for (const [clave, valor] of Object.entries(actuales)) {
+      if (JSON.stringify(valor) !== JSON.stringify(originales[clave as keyof LineaPayload])) cambios[clave] = valor;
+    }
+    return cambios as LineaPayload;
+  }
+
+  hayCambiosPanel(): boolean {
+    return Object.keys(this.cambiosPanel()).length > 0;
+  }
+
+  guardarDatos(linea: Linea): void {
+    if (this.guardando() || this.edPiezasCargando()) return;
+    const payload = this.cambiosPanel();
+    if (Object.keys(payload).length === 0) return;
+    const enviados = this.datosPanel();
     this.guardando.set(true);
     this.lineas$.update(linea.id, payload).subscribe({
       next: (updated) => {
         this.lineas.update((c) => c.map((x) => x.id === linea.id ? { ...x, ...updated } : x));
+        if (this.expandedId() === linea.id) this.datosOriginales = enviados;
         this.guardando.set(false);
       },
       error: (err) => { this.guardando.set(false); this.error.set(err?.error?.error?.message ?? 'Error'); },
@@ -509,11 +536,15 @@ export class TableroComponent implements OnInit {
   }
 
   guardarNotas(linea: Linea, notas: string): void {
+    if (this.guardando() || (notas || null) === (linea.notas || null)) return;
     this.guardando.set(true);
     this.lineas$.update(linea.id, { notas: notas || null }).subscribe({
       next: (updated) => {
         this.lineas.update((c) => c.map((x) => x.id === linea.id ? { ...x, ...updated } : x));
         this.edNotas = notas;
+        if (this.datosOriginales && this.expandedId() === linea.id) {
+          this.datosOriginales = { ...this.datosOriginales, notas: notas || null };
+        }
         this.guardando.set(false);
       },
       error: (err) => { this.guardando.set(false); this.error.set(err?.error?.error?.message ?? 'Error'); },

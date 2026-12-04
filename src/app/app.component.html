@@ -5,6 +5,13 @@
 </div>
 }
 
+@if (aviso.mensaje(); as m) {
+<div class="banda-aviso" role="alert">
+    <span class="banda-aviso-texto">{{ m }}</span>
+    <button type="button" class="boton-icono" (click)="aviso.cerrar()" aria-label="Cerrar aviso"><app-icono nombre="cerrar" /></button>
+</div>
+}
+
 @if (!esLogin()) {
 <app-barra-superior class="armazon-barra" />
 }

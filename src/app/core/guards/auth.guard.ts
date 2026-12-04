@@ -9,6 +9,11 @@ export const authGuard: CanActivateFn = () => {
 
   if (auth.isLoggedIn()) return true;
 
+  if (auth.consumirCaducada()) {
+    router.navigate(['/login'], { queryParams: { expirado: 1 } });
+    return false;
+  }
+
   router.navigate(['/login']);
   return false;
 };

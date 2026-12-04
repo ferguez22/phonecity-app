@@ -339,6 +339,7 @@
                             @for (h of panelHistorial(); track h.id) {
                               <div class="historial-item">
                                 <span class="hist-fecha">{{ h.fecha | date:'dd/MM/yy HH:mm' }}</span>
+                                <span class="insignia-usuario pequena">{{ h.iniciales ?? '—' }}</span>
                                 <span class="hist-txt">{{ etiquetaHistorial(h) }}</span>
                                 @if (duracionHist($index); as dur) {
                                 <span class="hist-dur" title="Lo que duró este estado">{{ dur }}</span>
@@ -355,10 +356,10 @@
                       <button
                         type="button"
                         class="btn btn-primary btn-sm"
-                        [disabled]="guardando()"
+                        [disabled]="guardando() || edPiezasCargando() || !hayCambiosPanel()"
                         (click)="guardarDatos(linea)"
                       >
-                        {{ guardando() ? "Guardando..." : "Guardar datos" }}
+                        {{ guardando() ? "Guardando..." : hayCambiosPanel() ? "Guardar datos" : "Sin cambios" }}
                       </button>
                       <button
                         type="button"

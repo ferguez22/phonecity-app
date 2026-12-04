@@ -14,6 +14,9 @@
   </nav>
 
   <div class="ajustes">
+    @if (iniciales(); as ini) {
+      <span class="insignia-usuario" [title]="nombre() ?? ini">{{ ini }}</span>
+    }
     <button
       type="button"
       class="enlace boton-ajustes"
@@ -50,6 +53,9 @@
         <button type="button" class="menu-item peligro" role="menuitem" (click)="cerrarSesion()">
           <app-icono nombre="salir" />
           Cerrar sesión
+          @if (iniciales(); as ini) {
+            <span class="insignia-usuario menu-insignia" [title]="nombre() ?? ini">{{ ini }}</span>
+          }
         </button>
       </div>
     }

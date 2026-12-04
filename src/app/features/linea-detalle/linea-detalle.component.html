@@ -131,26 +131,19 @@
     <!-- HISTORIAL -->
     <div class="card mb-3">
       <div class="card-header fw-semibold">Historial de estados</div>
-      <div class="card-body p-0">
+      <div class="card-body">
         @if (historial().length === 0) {
-          <p class="text-muted p-3 mb-0">Sin historial.</p>
+          <p class="text-muted mb-0">Sin historial.</p>
         } @else {
-          <table class="table table-sm mb-0">
-            <thead class="table-light">
-              <tr>
-                <th>Fecha</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (h of historial(); track h.id) {
-                <tr>
-                  <td class="text-nowrap small text-muted">{{ h.fecha | date:'dd/MM/yy HH:mm' }}</td>
-                  <td>{{ etiquetaHistorial(h) }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <div class="historial-list">
+            @for (h of historial(); track h.id) {
+              <div class="historial-item">
+                <span class="hist-fecha">{{ h.fecha | date:'dd/MM/yy HH:mm' }}</span>
+                <span class="insignia-usuario pequena">{{ h.iniciales ?? '—' }}</span>
+                <span class="hist-txt">{{ etiquetaHistorial(h) }}</span>
+              </div>
+            }
+          </div>
         }
       </div>
     </div>

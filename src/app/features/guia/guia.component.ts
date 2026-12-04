@@ -134,10 +134,10 @@ const PANTALLAS: Pantalla[] = [
     ],
   },
   {
-    titulo: 'Solo administrador',
+    titulo: 'Administrador y maestro',
     puntos: [
       'Importar: analiza el CSV de una tienda sin cambiar nada. Errores por fila y cómo quedarían los modelos.',
-      'Importar de verdad pide escribir una palabra de confirmación.',
+      'Importar de verdad: solo maestro. Pide escribir una palabra de confirmación.',
       'Limpiar modelos: unifica cómo están escritos, con Deshacer e historial.',
       'Estadísticas: reparaciones, accesorios, compraventa y taller.',
       'Cifras estimadas. Importes ocultos hasta pulsar «Mostrar importes».',
@@ -147,7 +147,7 @@ const PANTALLAS: Pantalla[] = [
     titulo: 'Seguridad',
     puntos: [
       'Acceso con usuario y contraseña.',
-      'Roles: administrador y resto de usuarios. Las pantallas de admin también se protegen en el servidor.',
+      'Roles: empleado, administrador y maestro. Cada uno puede todo lo del anterior. Las pantallas restringidas también se protegen en el servidor.',
       'Datos de cliente acortados en pantalla.',
     ],
   },

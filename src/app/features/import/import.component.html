@@ -75,15 +75,17 @@
         @if (file()) {
           <button type="button" class="boton-app" [disabled]="loading()" (click)="reset()">Quitar archivo</button>
         }
-        <button
-          type="button"
-          class="im-peligro"
-          [disabled]="!puedeImportar()"
-          [title]="puedeImportar() ? '' : 'Analiza primero este archivo'"
-          (click)="abrirConfirmacion()"
-        >
-          Importar de verdad
-        </button>
+        @if (esMaestro()) {
+          <button
+            type="button"
+            class="im-peligro"
+            [disabled]="!puedeImportar()"
+            [title]="puedeImportar() ? '' : 'Analiza primero este archivo'"
+            (click)="abrirConfirmacion()"
+          >
+            Importar de verdad
+          </button>
+        }
       </div>
     </section>
 

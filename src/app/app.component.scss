@@ -55,3 +55,45 @@
         background: rgba(255, 255, 255, 0.15);
     }
 }
+.banda-aviso {
+    position: fixed;
+    top: calc(var(--esp-2) + env(safe-area-inset-top));
+    left: 50%;
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    max-width: calc(100vw - 2 * var(--esp-4));
+    padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-4);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-m);
+    background: var(--color-superficie);
+    box-shadow: var(--sombra-2);
+    color: var(--color-peligro);
+    font-family: var(--fuente);
+    font-size: 14px;
+    font-weight: 600;
+    transform: translateX(-50%);
+    animation: aviso-entra 250ms var(--curva-ios);
+}
+
+.banda-aviso-texto {
+    min-width: 0;
+}
+
+@keyframes aviso-entra {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -8px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .banda-aviso {
+        animation: none;
+    }
+}

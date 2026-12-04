@@ -22,6 +22,9 @@ export class PestanasComponent {
   readonly pestanas = ENLACES.filter((e) => e.movil === 'pestana');
   readonly enMas = computed(() => ENLACES.filter((e) => e.movil === 'mas' && (!e.admin || this.auth.esAdmin())));
 
+  readonly nombre = this.auth.nombre;
+  readonly iniciales = this.auth.iniciales;
+
   readonly masAbierto = signal(false);
 
   private readonly url = toSignal(

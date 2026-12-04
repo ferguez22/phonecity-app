@@ -29,6 +29,14 @@
     <button type="button" class="hoja-item peligro" (click)="cerrarSesion()">
       <app-icono nombre="salir" />
       Cerrar sesión
+      @if (iniciales(); as ini) {
+        <span class="hoja-usuario">
+          @if (nombre(); as n) {
+            <span class="hoja-usuario-nombre">{{ n }}</span>
+          }
+          <span class="insignia-usuario">{{ ini }}</span>
+        </span>
+      }
     </button>
   </div>
 }

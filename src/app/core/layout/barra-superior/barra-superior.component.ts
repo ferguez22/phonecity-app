@@ -22,6 +22,8 @@ export class BarraSuperiorComponent {
 
   readonly menuAbierto = signal(false);
   readonly esAdmin = this.auth.esAdmin;
+  readonly nombre = this.auth.nombre;
+  readonly iniciales = this.auth.iniciales;
   readonly enlaces = computed(() => ENLACES.filter((e) => e.barra && (!e.admin || this.esAdmin())));
   readonly conAdmin = computed(() => this.enlaces().some((e) => e.admin));
 

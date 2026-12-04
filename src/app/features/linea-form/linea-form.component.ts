@@ -360,6 +360,7 @@ export class LineaFormComponent implements OnInit, DoCheck, ConCambiosPendientes
   }
 
   onSubmit(): void {
+    if (this.guardando()) return;
 
     const payload: LineaPayload = {
       tienda_id: 1,

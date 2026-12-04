@@ -101,7 +101,14 @@
 
 .ajustes {
   position: relative;
+  display: flex;
   flex-shrink: 0;
+  align-items: center;
+  gap: var(--esp-2);
+  margin-left: auto;
+}
+
+.menu-insignia {
   margin-left: auto;
 }
 

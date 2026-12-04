@@ -152,6 +152,22 @@
   }
 }
 
+.hoja-usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: 0;
+  margin-left: auto;
+}
+
+.hoja-usuario-nombre {
+  overflow: hidden;
+  color: var(--color-texto-2);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @keyframes hoja-sube {
   from {
     transform: translateY(100%);

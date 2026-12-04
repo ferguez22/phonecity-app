@@ -15,6 +15,8 @@ export interface EntradaHistorial {
   taller: string | null;
   proveedor_nombre: string | null;
   fecha: string;
+  usuario_id: number | null;
+  iniciales: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

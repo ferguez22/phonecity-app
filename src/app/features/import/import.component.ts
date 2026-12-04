@@ -7,6 +7,7 @@ import { VentanaComponent } from '../../core/layout/ventana/ventana.component';
 import { IconoComponent } from '../../core/layout/icono/icono.component';
 import { RevisionModelosComponent } from '../revision-modelos/revision-modelos.component';
 import { CambioModelo } from '../../core/modelos/normalizador';
+import { AuthService } from '../../core/services/auth.service';
 
 const PALABRA_CONFIRMACION = 'IMPORTAR';
 const COLOR_NEUTRO = '#c7c7cc';
@@ -23,6 +24,7 @@ const COLORES = new Map(ESTADOS.map((e) => [clave(e.label), e.color]));
 })
 export class ImportComponent {
   private importService = inject(ImportService);
+  readonly esMaestro = inject(AuthService).esMaestro;
 
   readonly palabra = PALABRA_CONFIRMACION;
 
@@ -111,7 +113,7 @@ export class ImportComponent {
   }
 
   abrirConfirmacion(): void {
-    if (!this.puedeImportar()) return;
+    if (!this.esMaestro() || !this.puedeImportar()) return;
     this.loading.set(true);
     this.error.set(null);
     this.importService.conteo().subscribe({
@@ -136,7 +138,7 @@ export class ImportComponent {
 
   doExecute(): void {
     const f = this.file();
-    if (!f || !this.puedeEjecutar()) return;
+    if (!f || !this.esMaestro() || !this.puedeEjecutar()) return;
     this.ejecutando.set(true);
     this.error.set(null);
     this.importService.execute(f).subscribe({
