@@ -25,7 +25,7 @@ import { Cliente } from '../../core/models/cliente.model';
 import { normalizar, soloDigitos, casaTodos, separarBusqueda, casaFrases } from '../../core/utils/texto.util';
 import { limpiarTelefono } from '../../core/utils/telefono.util';
 import { diasDesde } from '../../core/utils/fecha.util';
-import { nombreCorto, telefonoCorto } from '../../core/utils/privacidad.util';
+import { PrivacidadService } from '../../core/preferencias/privacidad.service';
 import { ESTADO_OPTIONS, EstadoDef, colorEstado, esEstadoActual, getColor, getEtiqueta, tituloEstado, etiquetaHistorialCompleta, estadoActualDef, siguientesDe, mensajeWhatsapp, tieneMensajeEspecifico} from '../../core/estados/estados';
 
 interface Boton { label: string; color?: string; texto?: string; filtros: LineaFiltros; filtroClient?: (l: Linea) => boolean; aplicaHistorial?: boolean; fasesHistorial?: string[];}
@@ -103,6 +103,8 @@ export class TableroComponent implements OnInit {
   readonly lineas = signal<Linea[]>([]);
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
+  readonly errorPanel = signal<string | null>(null);
+  @ViewChild(ClienteSelectorComponent) selectorCliente?: ClienteSelectorComponent;
   private errorTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -244,8 +246,9 @@ export class TableroComponent implements OnInit {
   getColor = getColor;
   getEtiqueta = getEtiqueta;
   tituloEstado = tituloEstado;
-  nombreCorto = nombreCorto;
-  telefonoCorto = telefonoCorto;
+  private readonly privacidad = inject(PrivacidadService);
+  nombreCorto = this.privacidad.nombre;
+  telefonoCorto = this.privacidad.telefono;
 
   onBuscar(q: string): void {
     this.busqueda.set(q);
@@ -358,6 +361,7 @@ export class TableroComponent implements OnInit {
     }
     this.expandedId.set(linea.id);
     this.verTodos.set(false);
+    this.errorPanel.set(null);
 
 
     this.edModelo = linea.modelo ?? '';
@@ -523,15 +527,25 @@ export class TableroComponent implements OnInit {
     if (this.guardando() || this.edPiezasCargando()) return;
     const payload = this.cambiosPanel();
     if (Object.keys(payload).length === 0) return;
+    if (!this.clienteSelec()) {
+      this.selectorCliente?.pedirCliente();
+      return;
+    }
     const enviados = this.datosPanel();
     this.guardando.set(true);
+    this.errorPanel.set(null);
     this.lineas$.update(linea.id, payload).subscribe({
       next: (updated) => {
         this.lineas.update((c) => c.map((x) => x.id === linea.id ? { ...x, ...updated } : x));
         if (this.expandedId() === linea.id) this.datosOriginales = enviados;
         this.guardando.set(false);
       },
-      error: (err) => { this.guardando.set(false); this.error.set(err?.error?.error?.message ?? 'Error'); },
+      error: (err) => {
+        this.guardando.set(false);
+        const msg = err?.error?.error?.message ?? 'Error';
+        if (err?.status === 400) this.errorPanel.set(msg);
+        else this.error.set(msg);
+      },
     });
   }
 
@@ -553,6 +567,7 @@ export class TableroComponent implements OnInit {
 
   onClienteChange(c: Cliente | null): void {
     this.clienteSelec.set(c);
+    this.errorPanel.set(null);
   }
 
   esEstadoActual(opt: EstadoDef, linea: Linea): boolean {

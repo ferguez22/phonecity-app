@@ -6,7 +6,7 @@ import { Linea } from '../../../core/models/linea.model';
 import { getColor, getEtiqueta } from '../../../core/estados/estados';
 import { limpiarTelefono } from '../../../core/utils/telefono.util';
 import { diasDesde } from '../../../core/utils/fecha.util';
-import { nombreCorto, telefonoCorto } from '../../../core/utils/privacidad.util';
+import { PrivacidadService } from '../../../core/preferencias/privacidad.service';
 
 export interface GrupoDia {
   clave: string;
@@ -47,8 +47,9 @@ export class TarjetasLineasComponent {
   getColor = getColor;
   getEtiqueta = getEtiqueta;
   diasDesde = diasDesde;
-  nombreCorto = nombreCorto;
-  telefonoCorto = telefonoCorto;
+  private readonly privacidad = inject(PrivacidadService);
+  nombreCorto = this.privacidad.nombre;
+  telefonoCorto = this.privacidad.telefono;
 
   abrirMenuTelefono(ev: MouseEvent, telefono: string): void {
     ev.stopPropagation();

@@ -53,14 +53,14 @@ Plegables: hoy se diseña **por ancho**. La Viewport Segments API (`@media (hori
 **Escritorio y medio:** barra superior en una sola fila, sin scroll lateral:
 - Izquierda: "PhoneCity" en escritorio; en medio, solo el icono de la app (28 px).
 - Centro: **Tablero · Reparaciones · Clientes · Notas · Etiquetas** como control segmentado: icono + texto en píldoras dentro de un carril gris suave. La activa, con fondo acento suave, texto `--color-acento` y peso 600. Hover y `scale(0.97)` al pulsar. Si la barra mide menos de 720 px (container query), el segmentado pasa a solo iconos con `title`.
-- Derecha: un único botón ⚙ **Ajustes** con menú desplegable: Divisor de fecha · Importar · Cerrar sesión (rojo). Se cierra con clic fuera, Escape o al navegar.
+- Derecha: un único botón ⚙ **Ajustes** con menú desplegable: Divisor de fecha · Privacidad de clientes (interruptor) · Importar · Cerrar sesión (rojo). Se cierra con clic fuera, Escape o al navegar.
 - "Nueva línea" no va en la barra: es un botón verde en las acciones del tablero.
 
 **Móvil:** barra de pestañas abajo, estilo iOS:
 - Máximo 5 pestañas, con icono y texto corto debajo: **Tablero · Reparaciones · Clientes · Más**.
 - **La barra inferior no lleva acciones, solo secciones.** "Nueva línea" va en la cabecera del tablero: botón verde `accion-crear`, solo icono "+", 44 px, después de Generar pedido. Si salen los cuatro botones (Taller, Avisar, Pedido, Nueva), la cabecera oculta "N líneas".
 - En `/linea/nueva` se marca la pestaña Tablero.
-- "Más" abre una hoja (bottom sheet) con Notas, Etiquetas y las mismas opciones del menú Ajustes: Divisor de fecha · Importar · Cerrar sesión.
+- "Más" abre una hoja (bottom sheet) con Notas, Etiquetas y las mismas opciones del menú Ajustes: Divisor de fecha · Privacidad de clientes · Importar · Cerrar sesión.
 - Pestaña activa con el color de acento; las demás en gris.
 - Fondo translúcido con desenfoque.
 

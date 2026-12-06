@@ -361,6 +361,9 @@
                       >
                         {{ guardando() ? "Guardando..." : hayCambiosPanel() ? "Guardar datos" : "Sin cambios" }}
                       </button>
+                      @if (errorPanel(); as msg) {
+                        <span class="error-panel" role="alert">{{ msg }}</span>
+                      }
                       <button
                         type="button"
                         class="btn btn-sm btn-ticket accion-imprimir"

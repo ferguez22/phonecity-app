@@ -1,4 +1,4 @@
-import { Component, DestroyRef, DoCheck, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, DoCheck, OnInit, ViewChild, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -31,6 +31,8 @@ export class LineaFormComponent implements OnInit, DoCheck, ConCambiosPendientes
   private readonly proveedorSvc = inject(ProveedorService);
   private readonly confirmacion = inject(ConfirmacionService);
   readonly pantalla = inject(PantallaService);
+
+  @ViewChild(ClienteSelectorComponent) selectorCliente?: ClienteSelectorComponent;
 
   private fotoInicial: string | null = null;
   private guardado = false;
@@ -361,6 +363,10 @@ export class LineaFormComponent implements OnInit, DoCheck, ConCambiosPendientes
 
   onSubmit(): void {
     if (this.guardando()) return;
+    if (!this.clienteSelec()) {
+      this.selectorCliente?.pedirCliente();
+      return;
+    }
 
     const payload: LineaPayload = {
       tienda_id: 1,

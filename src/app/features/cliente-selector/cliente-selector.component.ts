@@ -21,6 +21,7 @@ export class ClienteSelectorComponent {
     this.texto.set(c ? c.nombre : '');
     this.resultados.set([]);
     this.modo.set('buscar');
+    if (c) this.quitarFalta();
   }
 
   @Output() clienteChange = new EventEmitter<Cliente | null>();
@@ -44,6 +45,8 @@ export class ClienteSelectorComponent {
   readonly error = signal<string | null>(null);
   readonly conflicto = signal<Cliente | null>(null);
   readonly altoLista = signal(9999);
+  readonly falta = signal(false);
+  readonly sacudir = signal(false);
 
   nuevoNombre = '';
   nuevoTel = '';
@@ -154,7 +157,35 @@ export class ClienteSelectorComponent {
     this.modo.set('buscar');
     this.conflicto.set(null);
     this.error.set(null);
+    this.quitarFalta();
     this.clienteChange.emit(c);
+  }
+
+  pedirCliente(): void {
+    this.falta.set(true);
+    this.sacudir.set(false);
+    requestAnimationFrame(() => this.sacudir.set(true));
+    const campo = this.modo() === 'creando' ? this.inputNombre : this.inputBuscar;
+    campo?.nativeElement.focus({ preventScroll: true });
+    this.mostrarEnPantalla();
+  }
+
+  finSacudida(ev: AnimationEvent): void {
+    if (ev.target === ev.currentTarget) this.sacudir.set(false);
+  }
+
+  private quitarFalta(): void {
+    this.falta.set(false);
+    this.sacudir.set(false);
+  }
+
+  private mostrarEnPantalla(): void {
+    const el = this.host.nativeElement as HTMLElement;
+    const r = el.getBoundingClientRect();
+    const alto = window.visualViewport?.height ?? window.innerHeight;
+    if (r.top >= 0 && r.bottom <= alto) return;
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
   }
 
   limpiar(): void {

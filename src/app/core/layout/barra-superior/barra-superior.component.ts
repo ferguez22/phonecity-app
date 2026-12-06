@@ -7,11 +7,12 @@ import { AuthService } from '../../services/auth.service';
 import { IconoComponent } from '../icono/icono.component';
 import { ENLACES } from '../navegacion';
 import { SelectorDivisorComponent } from '../selector-divisor/selector-divisor.component';
+import { InterruptorPrivacidadComponent } from '../interruptor-privacidad/interruptor-privacidad.component';
 
 @Component({
   selector: 'app-barra-superior',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconoComponent, SelectorDivisorComponent],
+  imports: [RouterLink, RouterLinkActive, IconoComponent, SelectorDivisorComponent, InterruptorPrivacidadComponent],
   templateUrl: './barra-superior.component.html',
   styleUrl: './barra-superior.component.scss',
 })

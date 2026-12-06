@@ -1,4 +1,4 @@
-<div class="cs-wrap" (keydown)="onTecla($event)">
+<div class="cs-wrap" [class.falta]="falta()" [class.sacudir]="sacudir()" (keydown)="onTecla($event)" (animationend)="finSacudida($event)">
 
     @if (seleccionado()) {
     <div class="cs-elegido">
@@ -76,6 +76,10 @@
         </ul>
         }
     </div>
+    }
+
+    @if (falta()) {
+    <p class="cs-falta" role="alert">Falta el cliente: elige o crea uno para continuar</p>
     }
 
 </div>

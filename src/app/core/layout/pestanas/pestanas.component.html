@@ -20,6 +20,9 @@
       <span class="hoja-titulo">Divisor de fecha</span>
       <app-selector-divisor />
     </div>
+    <div class="hoja-seccion">
+      <app-interruptor-privacidad />
+    </div>
     @for (e of enMas(); track e.ruta) {
       <a [routerLink]="e.ruta" routerLinkActive="activa" class="hoja-item" (click)="cerrarMas()">
         <app-icono [nombre]="e.icono" />

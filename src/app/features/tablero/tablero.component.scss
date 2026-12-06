@@ -588,6 +588,11 @@
   border-top: 1px solid #e3e7ec;
 }
 
+.error-panel {
+  font-size: 0.8rem;
+  color: var(--color-peligro);
+}
+
 .tabla-lineas {
   .td-id {
     white-space: nowrap;

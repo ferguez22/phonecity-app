@@ -240,3 +240,37 @@
         min-height: 44px;
     }
 }
+
+.cs-wrap.falta {
+    .cs-buscar .cs-input,
+    .cs-crear {
+        border-color: var(--color-peligro);
+        box-shadow: 0 0 0 3px rgba(215, 0, 21, 0.15);
+    }
+}
+
+.cs-wrap.sacudir {
+    animation: cs-sacudida 400ms var(--curva-ios);
+}
+
+.cs-falta {
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+    color: var(--color-peligro);
+}
+
+@keyframes cs-sacudida {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-8px); }
+    30% { transform: translateX(7px); }
+    45% { transform: translateX(-5px); }
+    60% { transform: translateX(4px); }
+    75% { transform: translateX(-2px); }
+    90% { transform: translateX(1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cs-wrap.sacudir {
+        animation: none;
+    }
+}
