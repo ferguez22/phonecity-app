@@ -7,6 +7,7 @@ import { IconoComponent } from '../../../core/layout/icono/icono.component';
 import { Linea, Pieza } from '../../../core/models/linea.model';
 import { EstadoDef, esEstadoActual, getColor, getEtiqueta, tituloEstado } from '../../../core/estados/estados';
 import { diasDesde } from '../../../core/utils/fecha.util';
+import { limpiarTelefono } from '../../../core/utils/telefono.util';
 
 @Component({
   selector: 'app-hoja-linea',
@@ -37,6 +38,11 @@ export class HojaLineaComponent implements OnChanges {
 
   readonly textoNotas = signal('');
   readonly notasCambiadas = computed(() => this.textoNotas() !== (this.linea().notas ?? ''));
+  readonly telLlamada = computed(() => {
+    const tel = this.linea().cliente_telefono ?? '';
+    const internacional = limpiarTelefono(tel);
+    return internacional ? '+' + internacional : tel;
+  });
 
   esEstadoActual = esEstadoActual;
   getColor = getColor;

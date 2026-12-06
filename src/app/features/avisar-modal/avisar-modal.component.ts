@@ -7,6 +7,7 @@ import { IconoComponent } from '../../core/layout/icono/icono.component';
 import { PantallaService } from '../../core/layout/pantalla.service';
 import { VentanaComponent } from '../../core/layout/ventana/ventana.component';
 import { PrivacidadService } from '../../core/preferencias/privacidad.service';
+import { limpiarTelefono } from '../../core/utils/telefono.util';
 
 export type ModoAvisar = 'todos' | 'reparado' | 'no_reparable';
 
@@ -79,7 +80,7 @@ export class AvisarModalComponent implements OnInit {
 
   avisar(l: Linea): void {
     this.aviso.set(null);
-    const tel = this.limpiarTelefono(l.cliente_telefono);
+    const tel = limpiarTelefono(l.cliente_telefono);
     if (!tel) {
       this.aviso.set(`L-${l.id} sin teléfono válido`);
       return;
@@ -142,14 +143,6 @@ export class AvisarModalComponent implements OnInit {
     const f0 = new Date(f.getFullYear(), f.getMonth(), f.getDate());
     const h0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
     return Math.round((h0.getTime() - f0.getTime()) / 86400000);
-  }
-
-  private limpiarTelefono(tel: string | null): string | null {
-    if (!tel) return null;
-    let s = tel.replace(/\D/g, '');
-    if (!s || s.length < 6) return null;
-    if (s.length === 9) s = '34' + s;
-    return s;
   }
 
   private fmtEscritura(d: Date): string {

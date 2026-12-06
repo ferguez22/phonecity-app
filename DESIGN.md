@@ -43,7 +43,8 @@ Plegables: hoy se diseña **por ancho**. La Viewport Segments API (`@media (hori
 
 - `html, body`: `height: 100dvh; overflow: hidden;`
 - El armazón es una rejilla de 3 filas: barra · contenido · pestañas.
-- `main`: `overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;`
+- `main`: `overflow-y: auto; overscroll-behavior: contain;`. Sin `-webkit-overflow-scrolling: touch`: en iOS crea un contexto de apilamiento y las pestañas se pintan encima de las hojas.
+- Con una hoja (`<app-hoja>`) abierta, las pestañas se ocultan (`visibility: hidden`, regla global en `styles.scss`).
 - Dentro de una pantalla, si hay lista + detalle, cada uno tiene su propio scroll.
 - **Safe area del iPhone:** la barra superior suma `env(safe-area-inset-top)` y las pestañas `env(safe-area-inset-bottom)`. `index.html` lleva `viewport-fit=cover`.
 - Sin scroll horizontal en ningún ancho. Las tablas anchas hacen scroll **dentro** de su contenedor.

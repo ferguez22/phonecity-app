@@ -68,6 +68,10 @@ body {
   background: var(--color-fondo);
 }
 
+app-root:has(app-hoja) app-pestanas {
+  visibility: hidden;
+}
+
 @include movil {
   input,
   select,

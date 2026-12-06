@@ -348,6 +348,18 @@
   .panel-estado {
     grid-column: 1 / -1;
   }
+  .panel-cliente {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .campo-notas {
+    flex: 1;
+
+    textarea {
+      flex: 1;
+    }
+  }
 }
 
 .panel-sec-title {

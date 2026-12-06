@@ -86,6 +86,9 @@
         <button type="button" class="boton accion-avisar" (click)="avisar.emit()">
           <app-icono nombre="whatsapp" /> Avisar
         </button>
+        <a class="boton" [href]="'tel:' + telLlamada()">
+          <app-icono nombre="telefono" /> Llamar
+        </a>
       }
       <button type="button" class="boton accion-imprimir" [disabled]="cargandoPiezas()" (click)="ticket.emit()">
         <app-icono nombre="ticket" /> Ticket

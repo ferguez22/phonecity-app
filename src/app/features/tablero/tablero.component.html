@@ -309,23 +309,22 @@
                             </div>
                           }
                         </div>
-
-                        <label class="campo campo-full">
-                          <span>Notas</span>
-                          <textarea
-                            rows="4"
-                            [(ngModel)]="edNotas"
-                            name="edNotas"
-                          ></textarea>
-                        </label>
                       </section>
 
-                      <section class="panel-sec">
+                      <section class="panel-sec panel-cliente">
                         <div class="panel-sec-title">Cliente</div>
                         <app-cliente-selector
                           [cliente]="clienteSelec()"
                           (clienteChange)="onClienteChange($event)"
                         />
+                        <label class="campo campo-full campo-notas">
+                          <span>Notas</span>
+                          <textarea
+                            rows="8"
+                            [(ngModel)]="edNotas"
+                            name="edNotas"
+                          ></textarea>
+                        </label>
                       </section>
 
                       <section class="panel-sec">
