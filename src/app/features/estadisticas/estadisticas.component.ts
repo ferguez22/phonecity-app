@@ -11,7 +11,9 @@ import {
   FlujoEstadisticas,
   KpisEstadisticas,
   MesesEstadisticas,
+  SeleccionPeriodo,
   TiempoProveedor,
+  TopAccesorio,
 } from '../../core/models/estadisticas.model';
 import { colorEstado } from '../../core/estados/estados';
 import { GraficoComponent } from './grafico/grafico.component';
@@ -36,6 +38,9 @@ const CLAVES_CIFRAS = [
   'ingresoVentas',
   'gastoCompras',
   'diasEnvio',
+  'conseguidos',
+  'noConseguidos',
+  'noRecogidos',
 ] as const;
 
 const CIFRAS_DECIMALES: readonly string[] = ['dias', 'diasEnvio'];
@@ -68,11 +73,27 @@ const ALTO_FILA_TOP = 30;
 const ALTO_EJES_TOP = 40;
 const FILAS_MINIMAS_TOP = 3;
 const TOP_LARGO = 20;
+const LISTA_CORTA = 20;
+const MES_RESPALDO = '2026-06';
 
-type Top = 'modelos' | 'accesorios' | 'vendidos' | 'comprados';
+type Top = 'modelos' | 'accesorios' | 'vendidos' | 'comprados' | 'noConseguidos';
 
-const TOP_CORTO: Record<Top, number> = { modelos: 10, accesorios: 10, vendidos: 5, comprados: 5 };
-const TOPS_CORTOS: Record<Top, boolean> = { modelos: false, accesorios: false, vendidos: false, comprados: false };
+const TOP_CORTO: Record<Top, number> = { modelos: 10, accesorios: 10, vendidos: 5, comprados: 5, noConseguidos: 10 };
+const TOPS_CORTOS: Record<Top, boolean> = {
+  modelos: false,
+  accesorios: false,
+  vendidos: false,
+  comprados: false,
+  noConseguidos: false,
+};
+
+type Resultado = 'conseguidos' | 'noConseguidos' | 'noRecogidos';
+
+const RESULTADOS: { clave: Resultado; rotulo: string; clase: string }[] = [
+  { clave: 'conseguidos', rotulo: 'Conseguidos', clase: 'verde' },
+  { clave: 'noConseguidos', rotulo: 'No conseguidos', clase: 'rojo' },
+  { clave: 'noRecogidos', rotulo: 'No recogidos', clase: 'ambar' },
+];
 const CERO = Object.fromEntries(CLAVES_CIFRAS.map((c) => [c, 0])) as Cifras;
 
 const entero = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
@@ -86,6 +107,33 @@ function fechaCorta(iso: string): string {
 function etiquetaMes(clave: string): string {
   const [a, m] = clave.split('-');
   return `${MESES_CORTOS[Number(m) - 1]} ${a.slice(2)}`;
+}
+
+function nombreMes(clave: string): string {
+  const [a, m] = clave.split('-');
+  return `${capitalizar(MESES_LARGOS[Number(m) - 1])} ${a}`;
+}
+
+function listaMesesDisponibles(desde: string): { valor: string; texto: string }[] {
+  const hoy = new Date();
+  const [a, m] = desde.split('-').map(Number);
+  const inicio = a * 12 + m - 1;
+  const lista: { valor: string; texto: string }[] = [];
+  for (let i = hoy.getFullYear() * 12 + hoy.getMonth(); i >= inicio; i--) {
+    const valor = `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
+    lista.push({ valor, texto: nombreMes(valor) });
+  }
+  return lista;
+}
+
+function filasRanking(top: TopAccesorio[]) {
+  const maximo = top[0]?.unidades || 1;
+  return top.map((a) => ({
+    articulo: a.articulo,
+    unidades: entero.format(a.unidades),
+    proporcion: Math.max(0, Math.min(100, (a.unidades / maximo) * 100)),
+    modelos: a.modelos.map((m) => `${m.modelo}: ${entero.format(m.unidades)} uds`).join(' · '),
+  }));
 }
 
 type Pestana = 'reparaciones' | 'accesorios' | 'compraventa' | 'taller' | 'todo';
@@ -145,8 +193,23 @@ export class EstadisticasComponent {
   private readonly reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private raf = 0;
 
-  readonly opcionesMeses: MesesEstadisticas[] = [3, 6, 12];
-  readonly meses = signal<MesesEstadisticas>(3);
+  readonly opcionesMeses: MesesEstadisticas[] = [1, 3, 6, 12];
+  readonly mesesDisponibles = computed(() =>
+    listaMesesDisponibles(this.datos()?.periodoAnterior.fiableDesde?.slice(0, 7) ?? MES_RESPALDO),
+  );
+  readonly seleccion = signal<SeleccionPeriodo>({ meses: 3 });
+  readonly mesesElegidos = computed(() => {
+    const s = this.seleccion();
+    return 'meses' in s ? s.meses : null;
+  });
+  readonly mesElegido = computed(() => {
+    const s = this.seleccion();
+    return 'mes' in s ? s.mes : null;
+  });
+  readonly textoMes = computed(() => {
+    const mes = this.mesElegido();
+    return mes ? etiquetaMes(mes) : 'Mes';
+  });
   readonly datos = signal<Estadisticas | null>(null);
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
@@ -155,8 +218,9 @@ export class EstadisticasComponent {
   readonly pestanas = PESTANAS;
   readonly pestana = signal<Pestana>('reparaciones');
   readonly ampliados = signal<Record<Top, boolean>>(TOPS_CORTOS);
+  readonly listaCompleta = signal(false);
   private readonly intento = signal(0);
-  private readonly peticion = computed(() => ({ meses: this.meses(), intento: this.intento() }));
+  private readonly peticion = computed(() => ({ seleccion: this.seleccion(), intento: this.intento() }));
 
   readonly recomendacionesReparacion = computed(() =>
     (this.datos()?.recomendaciones ?? []).filter((r) => r.tipo === 'modelo' || r.tipo === 'dia'),
@@ -168,7 +232,9 @@ export class EstadisticasComponent {
 
   readonly periodo = computed(() => {
     const p = this.datos()?.periodo;
-    return p ? `Del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)} · ${p.dias} días` : '';
+    if (!p) return '';
+    if (p.mes) return `${nombreMes(p.mes)} · ${p.dias} días`;
+    return `Del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)} · ${p.dias} días`;
   });
 
   readonly textoCifras = computed(() => {
@@ -185,6 +251,9 @@ export class EstadisticasComponent {
       ingresoVentas: euros(c.ingresoVentas),
       gastoCompras: euros(c.gastoCompras),
       diasEnvio: this.datos()?.taller.diasHastaEnvio === null ? null : `${decimal.format(c.diasEnvio)} días`,
+      conseguidos: entero.format(c.conseguidos),
+      noConseguidos: entero.format(c.noConseguidos),
+      noRecogidos: entero.format(c.noRecogidos),
     };
   });
 
@@ -208,7 +277,13 @@ export class EstadisticasComponent {
   });
 
   readonly textoAnterior = computed(() => {
-    const desde = this.datos()?.periodoAnterior.desdeEfectivo;
+    const d = this.datos();
+    const desde = d?.periodoAnterior.desdeEfectivo;
+    if (d?.periodo.mes) {
+      const mes = MESES_LARGOS[Number(d.periodoAnterior.desde.split('-')[1]) - 1];
+      const parcial = desde && desde !== d.periodoAnterior.desde;
+      return parcial ? `vs. ${mes} (desde ${fechaCorta(desde).slice(0, 5)})` : `vs. ${mes}`;
+    }
     return desde ? `vs. periodo anterior (desde ${fechaCorta(desde).slice(0, 5)})` : 'vs. periodo anterior';
   });
 
@@ -244,6 +319,37 @@ export class EstadisticasComponent {
     });
   });
 
+  readonly cerradas = computed(() => this.datos()?.resultadoAccesorios?.cerradas ?? 0);
+
+  readonly resultados = computed(() => {
+    const pct = this.datos()?.resultadoAccesorios?.porcentaje;
+    const textos = this.textoCifras();
+    return RESULTADOS.map((r) => {
+      const valor = pct?.[r.clave];
+      return {
+        ...r,
+        valor: textos[r.clave],
+        porcentaje: valor === null || valor === undefined ? '—' : `${decimal.format(valor)}%`,
+      };
+    });
+  });
+
+  readonly topNoConseguidosLista = computed(() =>
+    filasRanking((this.datos()?.resultadoAccesorios?.topNoConseguidos ?? []).slice(0, this.limite('noConseguidos'))),
+  );
+
+  private readonly listaNoConseguidos = computed(() => this.datos()?.resultadoAccesorios?.listaNoConseguidos ?? []);
+
+  readonly totalNoConseguidos = computed(() => this.listaNoConseguidos().length);
+
+  readonly noConseguidos = computed(() => {
+    const lista = this.listaNoConseguidos();
+    const visibles = this.listaCompleta() ? lista : lista.slice(0, LISTA_CORTA);
+    return visibles.map((a) => ({ ...a, textoFecha: fechaCorta(a.fecha) }));
+  });
+
+  readonly puedeVerTodas = computed(() => this.totalNoConseguidos() > LISTA_CORTA);
+
   readonly tiposAccesorio = computed(() => (this.datos()?.accesoriosPorTipo ?? []).filter((t) => t.total > 0));
 
   readonly altoTiposAccesorio = computed(() => Math.max(1, this.tiposAccesorio().length) * ALTO_FILA + ALTO_EJES);
@@ -277,6 +383,7 @@ export class EstadisticasComponent {
       accesorios: d?.topAccesorios ?? [],
       vendidos: d?.compraventa.topVendidos ?? [],
       comprados: d?.compraventa.topComprados ?? [],
+      noConseguidos: d?.resultadoAccesorios?.topNoConseguidos ?? [],
     };
   });
 
@@ -284,16 +391,9 @@ export class EstadisticasComponent {
   readonly topComprados = computed(() => (this.datos()?.compraventa.topComprados ?? []).slice(0, this.limite('comprados')));
 
   readonly altoModelos = computed(() => altoTop(this.graficoModelos().labels?.length ?? 0));
-  readonly topAccesoriosLista = computed(() => {
-    const top = (this.datos()?.topAccesorios ?? []).slice(0, this.limite('accesorios'));
-    const maximo = top[0]?.unidades || 1;
-    return top.map((a) => ({
-      articulo: a.articulo,
-      unidades: entero.format(a.unidades),
-      proporcion: Math.max(0, Math.min(100, (a.unidades / maximo) * 100)),
-      modelos: a.modelos.map((m) => `${m.modelo}: ${entero.format(m.unidades)} uds`).join(' · '),
-    }));
-  });
+  readonly topAccesoriosLista = computed(() =>
+    filasRanking((this.datos()?.topAccesorios ?? []).slice(0, this.limite('accesorios'))),
+  );
 
   readonly graficoModelos = computed<ChartData<'bar'>>(() => {
     const top = (this.datos()?.topModelos ?? []).slice(0, this.limite('modelos'));
@@ -382,8 +482,8 @@ export class EstadisticasComponent {
           this.cargando.set(true);
           this.error.set(null);
         }),
-        switchMap(({ meses }) =>
-          this.api.obtener(meses).pipe(
+        switchMap(({ seleccion }) =>
+          this.api.obtener(seleccion).pipe(
             catchError(() => {
               this.cargando.set(false);
               this.error.set('No se han podido cargar las estadísticas.');
@@ -408,15 +508,32 @@ export class EstadisticasComponent {
   }
 
   elegir(m: MesesEstadisticas): void {
-    if (m === this.meses()) return;
-    this.ampliados.set(TOPS_CORTOS);
-    this.meses.set(m);
+    if (m === this.mesesElegidos()) return;
+    this.plegar();
+    this.seleccion.set({ meses: m });
+  }
+
+  activarMes(): void {
+    const meses = this.mesesDisponibles();
+    const ultimoCerrado = meses[1] ?? meses[0];
+    this.elegirMes(ultimoCerrado.valor);
+  }
+
+  elegirMes(mes: string): void {
+    if (mes === this.mesElegido()) return;
+    this.plegar();
+    this.seleccion.set({ mes });
   }
 
   cambiarPestana(p: Pestana): void {
     if (p === this.pestana()) return;
-    this.ampliados.set(TOPS_CORTOS);
+    this.plegar();
     this.pestana.set(p);
+  }
+
+  private plegar(): void {
+    this.ampliados.set(TOPS_CORTOS);
+    this.listaCompleta.set(false);
   }
 
   puedeAmpliar(t: Top): boolean {
@@ -457,6 +574,9 @@ export class EstadisticasComponent {
       ingresoVentas: cv.totales.ingresoVentas,
       gastoCompras: cv.totales.gastoCompras,
       diasEnvio: d.taller.diasHastaEnvio ?? 0,
+      conseguidos: d.resultadoAccesorios?.conseguidos ?? 0,
+      noConseguidos: d.resultadoAccesorios?.noConseguidos ?? 0,
+      noRecogidos: d.resultadoAccesorios?.noRecogidos ?? 0,
     };
     cancelAnimationFrame(this.raf);
     if (this.reducido) {

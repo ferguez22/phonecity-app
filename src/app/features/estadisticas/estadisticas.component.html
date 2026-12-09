@@ -30,11 +30,25 @@
           type="button"
           role="radio"
           class="es-segmento"
-          [class.activo]="meses() === m"
-          [attr.aria-checked]="meses() === m"
+          [class.activo]="mesesElegidos() === m"
+          [attr.aria-checked]="mesesElegidos() === m"
           (click)="elegir(m)"
         >
-          {{ m }} meses
+          {{ m }}M
+        </button>
+      }
+      @if (mesElegido(); as mes) {
+        <span class="es-segmento es-segmento-mes activo">
+          <span aria-hidden="true">{{ textoMes() }} ▾</span>
+          <select #selectorMes aria-label="Mes" (change)="elegirMes(selectorMes.value)">
+            @for (o of mesesDisponibles(); track o.valor) {
+              <option [value]="o.valor" [selected]="o.valor === mes">{{ o.texto }}</option>
+            }
+          </select>
+        </span>
+      } @else {
+        <button type="button" role="radio" class="es-segmento" aria-checked="false" (click)="activarMes()">
+          Mes
         </button>
       }
     </div>
@@ -236,6 +250,86 @@
       @if (pestana() === 'todo') {
         <h2 class="es-seccion">Accesorios</h2>
       }
+
+      <section class="es-bloque" aria-label="Resultado de los pedidos">
+        <h2 class="es-subtitulo">
+          Resultado de los pedidos
+          <span>· {{ cerradas() }} {{ cerradas() === 1 ? 'cerrado' : 'cerrados' }}</span>
+        </h2>
+
+        <div class="es-cifras tres">
+          @for (r of resultados(); track r.clave) {
+            <div class="es-cifra" [class]="r.clase">
+              <span class="valor">≈ {{ r.valor }}</span>
+              <span class="rotulo">{{ r.rotulo }}</span>
+              <span class="porcentaje">{{ r.porcentaje }}</span>
+            </div>
+          }
+        </div>
+
+        @if (topNoConseguidosLista().length) {
+          <section class="es-tarjeta">
+            <h3 class="es-subtitulo">Top no conseguidos</h3>
+            <ol class="es-ranking rojo">
+              @for (a of topNoConseguidosLista(); track a.articulo; let i = $index) {
+                <li>
+                  <span class="puesto">{{ i + 1 }}</span>
+                  <div class="cuerpo">
+                    <div class="fila">
+                      <span class="articulo">{{ a.articulo }}</span>
+                      <span class="unidades">~{{ a.unidades }} uds</span>
+                    </div>
+                    <span class="pista" aria-hidden="true">
+                      <span class="relleno" [style.width.%]="a.proporcion" [style.--i]="i"></span>
+                    </span>
+                    @if (a.modelos) {
+                      <span class="modelos">{{ a.modelos }}</span>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+            <ng-container *ngTemplateOutlet="botonTop; context: { $implicit: 'noConseguidos' }" />
+          </section>
+        }
+
+        @if (totalNoConseguidos()) {
+          <details class="es-plegable">
+            <summary>
+              <span class="es-subtitulo">Accesorios no conseguidos</span>
+              <span class="contador">{{ totalNoConseguidos() }}</span>
+            </summary>
+            <div class="es-no-conseguidos" role="table" aria-label="Accesorios no conseguidos">
+              <div class="cabecera" role="row">
+                <span role="columnheader">Fecha</span>
+                <span role="columnheader">Línea</span>
+                <span role="columnheader">Modelo</span>
+                <span role="columnheader">Artículo</span>
+                <span role="columnheader">Proveedor</span>
+              </div>
+              @for (a of noConseguidos(); track a.id) {
+                <div class="fila" role="row">
+                  <span class="fecha" role="cell">{{ a.textoFecha }}</span>
+                  <span class="id" role="cell"><a [routerLink]="['/linea', a.id]">L-{{ a.id }}</a></span>
+                  <span class="modelo" role="cell">{{ a.modelo ?? '—' }}</span>
+                  <span class="articulo" role="cell">{{ a.articulo }}</span>
+                  <span class="proveedor" role="cell">{{ a.proveedor ?? '—' }}</span>
+                </div>
+              }
+            </div>
+            @if (puedeVerTodas()) {
+              <button
+                type="button"
+                class="es-mas"
+                [attr.aria-expanded]="listaCompleta()"
+                (click)="listaCompleta.set(!listaCompleta())"
+              >
+                {{ listaCompleta() ? 'Ver menos' : 'Ver todas (' + totalNoConseguidos() + ')' }}
+              </button>
+            }
+          </details>
+        }
+      </section>
 
       <section class="es-tarjeta">
         <h2 class="es-subtitulo">Accesorios por tipo</h2>

@@ -1,9 +1,12 @@
-export type MesesEstadisticas = 3 | 6 | 12;
+export type MesesEstadisticas = 1 | 3 | 6 | 12;
+
+export type SeleccionPeriodo = { meses: MesesEstadisticas } | { mes: string };
 
 export type FlujoEstadisticas = 'reparacion' | 'pieza' | 'accesorio' | 'venta';
 
 export interface PeriodoEstadisticas {
-  meses: MesesEstadisticas;
+  meses: MesesEstadisticas | null;
+  mes: string | null;
   desde: string;
   hasta: string;
   dias: number;
@@ -120,6 +123,28 @@ export interface TallerEstadisticas {
   enTallerAhora: EnTallerAhora[];
 }
 
+export interface AccesorioNoConseguido {
+  id: number;
+  fecha: string;
+  modelo: string | null;
+  articulo: string;
+  proveedor: string | null;
+}
+
+export interface ResultadoAccesorios {
+  cerradas: number;
+  conseguidos: number;
+  noConseguidos: number;
+  noRecogidos: number;
+  porcentaje: {
+    conseguidos: number | null;
+    noConseguidos: number | null;
+    noRecogidos: number | null;
+  };
+  listaNoConseguidos: AccesorioNoConseguido[];
+  topNoConseguidos: TopAccesorio[];
+}
+
 export interface Recomendacion {
   tipo: 'modelo' | 'accesorio' | 'dia';
   titulo: string;
@@ -147,6 +172,7 @@ export interface Estadisticas {
   porSemanaMes: SemanaMesTotal[];
   topAccesorios: TopAccesorio[];
   accesoriosPorTipo: AccesorioPorTipo[];
+  resultadoAccesorios: ResultadoAccesorios;
   compraventa: Compraventa;
   taller: TallerEstadisticas;
   recomendaciones: Recomendacion[];

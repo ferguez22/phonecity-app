@@ -104,7 +104,7 @@
 
 .es-segmentado {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr) auto;
   gap: 2px;
   min-width: 300px;
   padding: 2px;
@@ -147,6 +147,29 @@
   @include movil {
     min-height: 40px;
     font-size: 16px;
+  }
+}
+
+.es-segmento-mes {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  &:has(select:focus-visible) {
+    outline: 3px solid var(--color-acento);
+    outline-offset: -1px;
   }
 }
 
@@ -271,9 +294,43 @@
     font-size: 14px;
   }
 
+  .porcentaje {
+    color: var(--color-texto-2);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.verde {
+    background: color-mix(in srgb, var(--color-exito) 10%, #fff);
+
+    .valor {
+      color: var(--color-exito);
+    }
+  }
+
+  &.rojo {
+    background: color-mix(in srgb, var(--color-peligro) 8%, #fff);
+
+    .valor {
+      color: var(--color-peligro);
+    }
+  }
+
+  &.ambar {
+    background: color-mix(in srgb, var(--color-editar) 14%, #fff);
+
+    .valor {
+      color: #8a5a00;
+    }
+  }
+
   @include movil {
     padding: var(--esp-3);
   }
+}
+
+.es-cifras.tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .es-variacion {
@@ -621,6 +678,10 @@
   }
 }
 
+.es-ranking.rojo .relleno {
+  background: var(--color-peligro);
+}
+
 @keyframes es-crecer {
   from {
     transform: scaleX(0);
@@ -656,6 +717,161 @@
   @include movil {
     min-height: 44px;
     font-size: 16px;
+  }
+}
+
+.es-plegable {
+  display: block;
+  padding: var(--esp-4);
+  border-radius: var(--radio-m);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-1);
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 44px;
+    margin: calc(-1 * var(--esp-2)) 0;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '›';
+      margin-left: auto;
+      color: var(--color-texto-2);
+      font-size: 20px;
+      line-height: 1;
+      transition: transform 150ms;
+    }
+
+    &:focus-visible {
+      border-radius: var(--radio-s);
+      outline: 3px solid var(--color-acento);
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] summary::after {
+    transform: rotate(90deg);
+  }
+
+  &[open] summary {
+    margin-bottom: var(--esp-2);
+  }
+
+  .contador {
+    padding: 2px var(--esp-2);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-peligro) 10%, #fff);
+    color: var(--color-peligro);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .es-mas {
+    display: block;
+    margin: var(--esp-2) auto 0;
+  }
+
+  @include movil {
+    padding: var(--esp-3);
+  }
+}
+
+.es-no-conseguidos {
+  display: flex;
+  flex-direction: column;
+
+  .cabecera,
+  .fila {
+    display: grid;
+    grid-template-columns: 88px 64px minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr);
+    gap: var(--esp-3);
+    align-items: baseline;
+    padding: var(--esp-2) 0;
+    font-size: 14px;
+  }
+
+  .cabecera {
+    color: var(--color-texto-2);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .fila {
+    border-top: 1px solid var(--color-borde);
+    color: var(--color-texto);
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .fecha,
+  .modelo,
+  .proveedor {
+    color: var(--color-texto-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .id a {
+    color: var(--color-acento);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  @include movil {
+    .cabecera {
+      display: none;
+    }
+
+    .fila {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'id fecha'
+        'articulo articulo'
+        'modelo proveedor';
+      gap: 2px var(--esp-3);
+      padding: var(--esp-3) 0;
+      font-size: 16px;
+
+      &:first-of-type {
+        border-top: 0;
+      }
+    }
+
+    .id {
+      grid-area: id;
+    }
+
+    .fecha {
+      grid-area: fecha;
+      font-size: 14px;
+    }
+
+    .articulo {
+      grid-area: articulo;
+      font-weight: 600;
+    }
+
+    .modelo {
+      grid-area: modelo;
+      font-size: 14px;
+    }
+
+    .proveedor {
+      grid-area: proveedor;
+      font-size: 14px;
+      text-align: right;
+    }
   }
 }
 
@@ -722,7 +938,8 @@
   }
 
   .es-segmento,
-  .es-periodo {
+  .es-periodo,
+  .es-plegable summary::after {
     transition: none;
   }
 }

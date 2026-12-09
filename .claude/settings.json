@@ -1,5 +1,9 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(npx ng *)",
+      "Bash(npx tsc *)"
+    ],
     "deny": [
       "Bash(git commit:*)",
       "Bash(git push:*)",
