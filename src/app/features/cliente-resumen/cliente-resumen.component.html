@@ -20,7 +20,7 @@
     <ul class="cr-lista" [class.cr-expandida]="expandido()">
         @for (l of filas(); track l.id) {
         <li class="cr-fila" [class.cr-cerrada]="!esActiva(l)">
-            <span class="cr-lid">L-{{ l.id }}</span>
+            <span class="cr-lid">{{ lid(l) }}</span>
             <span class="cr-detalle">{{ detalle(l) }}</span>
             <span class="cr-estado" [style.background]="color(l)">{{ etiqueta(l) }}</span>
             <span class="cr-fecha">{{ fecha(l.fecha_entrada) }}</span>

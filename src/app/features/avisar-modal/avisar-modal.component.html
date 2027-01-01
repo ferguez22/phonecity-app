@@ -26,11 +26,11 @@
             class="chk"
             [checked]="estaHecho(l)"
             (change)="toggleMarcado(l)"
-            [attr.aria-label]="'Marcar L-' + l.id + ' como avisado'"
+            [attr.aria-label]="'Marcar ' + lid(l) + ' como avisado'"
           />
           <div class="info">
             <div class="linea1">
-              <span class="lid">L-{{ l.id }}</span>
+              <span class="lid">{{ lid(l) }}</span>
               <span class="nombre">{{ nombreCorto(l.cliente_nombre) ?? 'TIENDA' }}</span>
               @if (etiquetaAviso(l); as et) {
                 <span class="aviso-tag">{{ et }}</span>

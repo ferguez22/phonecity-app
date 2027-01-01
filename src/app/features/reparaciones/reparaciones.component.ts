@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { map } from 'rxjs';
 
 import { LineaService, LineaPayload } from '../../core/services/linea.service';
 import { Linea } from '../../core/models/linea.model';
@@ -8,6 +9,7 @@ import { getEtiqueta, estadoActualDef } from '../../core/estados/estados';
 import { IconoComponent } from '../../core/layout/icono/icono.component';
 import { PantallaService } from '../../core/layout/pantalla.service';
 import { PrivacidadService } from '../../core/preferencias/privacidad.service';
+import { leerLid, lid } from '../../core/utils/lid.util';
 
 interface TimerCard {
   linea: Linea;
@@ -63,7 +65,11 @@ export class ReparacionesComponent implements OnInit, OnDestroy {
   readonly nombreCorto = inject(PrivacidadService).nombre;
 
 
-  nuevoLineaId: string = '';
+  readonly lid = lid;
+  readonly opciones = signal<{ lineas: Linea[]; objetivo: string } | null>(null);
+
+  nuevaLinea = '';
+  private lineaElegida: Linea | null = null;
   fechaManual = '';
   
 
@@ -144,30 +150,52 @@ export class ReparacionesComponent implements OnInit, OnDestroy {
   }
 
   private abrirConfirmacion(objetivo: string): void {
-    const id = Number(this.nuevoLineaId);
-    if (!id || id < 1) {
+    const ref = leerLid(this.nuevaLinea);
+    if (!ref || ref.numero < 1) {
       this.error.set('Indica un número de línea válido');
       return;
     }
     this.error.set(null);
     this.guardando.set(true);
-    this.lineaSvc.getById(id).subscribe({
-      next: (linea) => {
+    const elegida = this.lineaElegida;
+    const busqueda$ = elegida
+      ? this.lineaSvc.getById(elegida.id).pipe(map((l) => [l]))
+      : this.lineaSvc.list({ numero: ref.numero, ejercicio: ref.ejercicio ?? undefined });
+    busqueda$.subscribe({
+      next: (lineas) => {
         this.guardando.set(false);
-        this.confirmacion.set({
-          linea,
-          objetivo,
-          objetivoLabel: this.fmtLegible(objetivo),
-          estadoLabel: getEtiqueta(linea),
-          yaTieneTimer: !!linea.fecha_recogida_prevista,
-          fueraDeTimer: !this.esEstadoTimer(linea),
-        });
+        if (lineas.length === 0) this.error.set(`La línea ${this.nuevaLinea} no existe`);
+        else if (lineas.length === 1) this.pedirConfirmacion(lineas[0], objetivo);
+        else this.opciones.set({ lineas, objetivo });
       },
       error: () => {
         this.guardando.set(false);
-        this.error.set(`La línea ${id} no existe`);
+        this.error.set(`No se pudo buscar la línea ${this.nuevaLinea}`);
       },
     });
+  }
+
+  private pedirConfirmacion(linea: Linea, objetivo: string): void {
+    this.confirmacion.set({
+      linea,
+      objetivo,
+      objetivoLabel: this.fmtLegible(objetivo),
+      estadoLabel: getEtiqueta(linea),
+      yaTieneTimer: !!linea.fecha_recogida_prevista,
+      fueraDeTimer: !this.esEstadoTimer(linea),
+    });
+  }
+
+  elegirOpcion(linea: Linea): void {
+    const o = this.opciones();
+    if (!o) return;
+    this.opciones.set(null);
+    this.seleccionarLineaPanel(linea);
+    this.pedirConfirmacion(linea, o.objetivo);
+  }
+
+  cancelarOpciones(): void {
+    this.opciones.set(null);
   }
 
   readonly cards = computed<TimerCard[]>(() => {
@@ -246,16 +274,19 @@ export class ReparacionesComponent implements OnInit, OnDestroy {
   }
 
   onLineaIdInput(v: string): void {
-    this.nuevoLineaId = (v ?? '').replace(/\D/g, '');
+    this.nuevaLinea = (v ?? '').toUpperCase().replace(/[^L\d-]/g, '');
+    this.lineaElegida = null;
   }
 
   seleccionarLineaPanel(linea: Linea): void {
-    this.nuevoLineaId = String(linea.id);
+    this.nuevaLinea = lid(linea);
+    this.lineaElegida = linea;
     this.error.set(null);
   }
 
-  esSeleccionada(id: number): boolean {
-    return this.nuevoLineaId === String(id);
+  esSeleccionada(linea: Linea): boolean {
+    if (this.lineaElegida) return this.lineaElegida.id === linea.id;
+    return leerLid(this.nuevaLinea)?.numero === linea.numero;
   }
 
   seleccionarTiempo(minutos: number): void {
@@ -283,7 +314,8 @@ export class ReparacionesComponent implements OnInit, OnDestroy {
       next: () => {
         this.guardando.set(false);
         this.confirmacion.set(null);
-        this.nuevoLineaId = '';
+        this.nuevaLinea = '';
+        this.lineaElegida = null;
         this.fechaManual = '';
         this.mostrarFechaManual.set(false);
         this.cargar();

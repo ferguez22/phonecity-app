@@ -8,6 +8,7 @@ import { colorEstado } from '../../core/estados/estados';
 import { IconoComponent } from '../../core/layout/icono/icono.component';
 import { PantallaService } from '../../core/layout/pantalla.service';
 import { VentanaComponent } from '../../core/layout/ventana/ventana.component';
+import { lid } from '../../core/utils/lid.util';
 
 const GRUPOS: GrupoPedido[] = ['wephone', 'apokin', 'piezas'];
 
@@ -19,6 +20,7 @@ const GRUPOS: GrupoPedido[] = ['wephone', 'apokin', 'piezas'];
   styleUrl: './pedido-modal.component.scss',
 })
 export class PedidoModalComponent implements OnInit {
+  readonly lid = lid;
   @Output() cerrado = new EventEmitter<boolean>();
   @Output() fallo = new EventEmitter<string>();
 

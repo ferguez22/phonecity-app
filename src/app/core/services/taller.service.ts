@@ -6,6 +6,8 @@ import { ApiResponse } from '../models/api-response.model';
 
 export interface LineaTaller {
   id: number;
+  ejercicio: number;
+  numero: number;
   modelo: string | null;
   problema_o_pieza: string | null;
   taller: string | null;

@@ -1,4 +1,5 @@
 import { Linea, Pieza } from '../models/linea.model';
+import { lid } from '../utils/lid.util';
 import { ESTILOS_TICKET } from './ticket.estilos';
 
 export type TipoTicket = 'completo' | 'simple';
@@ -59,7 +60,7 @@ export function construirTicket(linea: Linea, tipo: TipoTicket, barcode: string,
       : '';
 
   return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Ticket-${linea.id}</title>
+<html><head><meta charset="utf-8"><title>Ticket-${lid(linea)}</title>
 <style>${ESTILOS_TICKET}</style></head>
 <body>
   <div class="titulo-doc">RESGUARDO DE RECOGIDA</div>
@@ -67,7 +68,7 @@ export function construirTicket(linea: Linea, tipo: TipoTicket, barcode: string,
   <div class="sep"></div>
 
   ${barcode}
-  <div class="pedido">Nº Pedido: ${linea.id}</div>
+  <div class="pedido">Nº Pedido: ${lid(linea)}</div>
 
   <div class="aviso">
     <div class="aviso-titulo">⚠ CONSERVE ESTE RESGUARDO</div>

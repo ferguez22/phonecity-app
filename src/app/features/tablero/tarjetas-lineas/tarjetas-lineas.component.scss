@@ -11,6 +11,19 @@
   margin-bottom: var(--esp-2);
 }
 
+.ejercicio-titulo {
+  margin: var(--esp-4) 0 var(--esp-2);
+  padding: var(--esp-3);
+  border-radius: var(--radio-m);
+  background: var(--color-texto);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-align: center;
+}
+
 .dia-titulo {
   position: sticky;
   top: 0;

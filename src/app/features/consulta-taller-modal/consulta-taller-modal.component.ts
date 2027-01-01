@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TallerService, LineaTaller } from '../../core/services/taller.service';
 import { IconoComponent } from '../../core/layout/icono/icono.component';
 import { VentanaComponent } from '../../core/layout/ventana/ventana.component';
+import { lid } from '../../core/utils/lid.util';
 
 interface BloqueTaller {
   taller: string;
@@ -80,7 +81,7 @@ export class ConsultaTallerModalComponent implements OnInit {
     const dias = l.dias != null ? `${l.dias}d` : null;
     const tail = [envio, dias].filter(Boolean).join(' - ');
     const middle = [...desc, tail].join(' - ');
-    return `L-${l.id} ${middle}`;
+    return `${lid(l)} ${middle}`;
   }
 
   private fechaHoy(): string {

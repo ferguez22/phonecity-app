@@ -4,6 +4,7 @@ import JsBarcode from 'jsbarcode';
 import { Linea, Pieza } from '../models/linea.model';
 import { construirTicket, TipoTicket } from './ticket.plantillas';
 import { puente } from '../impresion/puente';
+import { lidConAnio } from '../utils/lid.util';
 
 @Injectable({ providedIn: 'root' })
 export class TicketService {
@@ -16,7 +17,7 @@ export class TicketService {
   }
 
   private async imprimir(linea: Linea, tipo: TipoTicket, piezas: Pieza[] = []): Promise<string | null> {
-    const html = construirTicket(linea, tipo, this.barcode(linea.id), piezas);
+    const html = construirTicket(linea, tipo, this.barcode(lidConAnio(linea)), piezas);
 
     const p = puente();
     if (p) {
@@ -43,13 +44,13 @@ export class TicketService {
     return null;
   }
 
-  private barcode(id: number): string {
+  private barcode(codigo: string): string {
     try {
       const canvas = document.createElement('canvas');
-      JsBarcode(canvas, String(id), {
+      JsBarcode(canvas, codigo, {
         format: 'CODE128', width: 2, height: 60, displayValue: false, margin: 0,
       });
-      return `<div class="barcode-wrap"><img class="barcode" src="${canvas.toDataURL('image/png')}" alt="No ${id}"></div>`;
+      return `<div class="barcode-wrap"><img class="barcode" src="${canvas.toDataURL('image/png')}" alt="No ${codigo}"></div>`;
     } catch {
       return '';
     }

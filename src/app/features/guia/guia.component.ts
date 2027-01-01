@@ -34,6 +34,8 @@ const PANTALLAS: Pantalla[] = [
       '«Incluir histórico» suma las líneas antiguas en los filtros que lo permiten.',
       'Buscador: palabras en cualquier orden y "frase exacta" entre comillas. Da igual con o sin tildes.',
       'Busca por L-ID, modelo, cliente, teléfono, problema, notas, importe o estado.',
+      'La numeración empieza de nuevo cada año. El número es la fila del Excel de ese año y el tablero separa los años con un divisor.',
+      'En Ajustes, «Líneas del tablero»: todos los años o solo este año.',
       'Contador de líneas arriba.',
       'Con menos ancho se ocultan columnas. El Estado siempre se ve.',
       'Cliente acortado en pantalla: solo el nombre y las 3 últimas cifras del teléfono. Completos al abrir la línea.',

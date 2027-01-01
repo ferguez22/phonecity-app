@@ -8,6 +8,7 @@ import { getColor, getEtiqueta } from '../tablero/color.util';
 import { etiquetaHistorialCompleta, tituloEstado } from '../../core/estados/estados';
 import { IconoComponent } from '../../core/layout/icono/icono.component';
 import { PantallaService } from '../../core/layout/pantalla.service';
+import { lid } from '../../core/utils/lid.util';
 
 @Component({
   selector: 'app-linea-detalle',
@@ -18,6 +19,7 @@ import { PantallaService } from '../../core/layout/pantalla.service';
 })
   
 export class LineaDetalleComponent implements OnInit {
+  readonly lid = lid;
   readonly pantalla = inject(PantallaService);
   private readonly route     = inject(ActivatedRoute);
   private readonly lineaSvc  = inject(LineaService);

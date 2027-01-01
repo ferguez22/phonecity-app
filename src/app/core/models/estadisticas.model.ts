@@ -125,6 +125,8 @@ export interface TallerEstadisticas {
 
 export interface AccesorioNoConseguido {
   id: number;
+  ejercicio: number;
+  numero: number;
   fecha: string;
   modelo: string | null;
   articulo: string;

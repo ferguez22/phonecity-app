@@ -243,6 +243,29 @@
     font-size: .88rem;
 }
 
+.opciones-linea {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.opcion-linea {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #cfd5dc;
+    border-radius: 8px;
+    background: #fff;
+    text-align: left;
+
+    &:hover {
+        background: #e9f2ff;
+    }
+}
+
 .conf-acciones {
     display: flex;
     justify-content: flex-end;

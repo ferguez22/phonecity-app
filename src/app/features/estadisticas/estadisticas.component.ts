@@ -16,6 +16,7 @@ import {
   TopAccesorio,
 } from '../../core/models/estadisticas.model';
 import { colorEstado } from '../../core/estados/estados';
+import { lid } from '../../core/utils/lid.util';
 import { GraficoComponent } from './grafico/grafico.component';
 import {
   COLOR_ACENTO,
@@ -189,6 +190,7 @@ function capitalizar(texto: string): string {
   styleUrl: './estadisticas.component.scss',
 })
 export class EstadisticasComponent {
+  readonly lid = lid;
   private readonly api = inject(EstadisticasService);
   private readonly reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private raf = 0;

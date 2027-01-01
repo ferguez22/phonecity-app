@@ -39,8 +39,11 @@ export function casaFrases(indice: string, frases: string[]): boolean {
   });
 }
 
+const LID_CON_ANIO = /^l\d{2}-\d+$/;
+
 export function casaTodos(indice: string, terminos: string[]): boolean {
   return terminos.every((t) => {
+    if (LID_CON_ANIO.test(t)) return casaFrases(indice, [t]);
     if (indice.includes(t)) return true;
     const d = soloDigitos(t);
     return d.length >= 3 && indice.includes(d);

@@ -925,6 +925,42 @@
   }
 }
 
+.ejercicio-row {
+  .ejercicio-cell {
+    padding: 14px 12px;
+    background: #1d1d1f;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    text-align: center;
+  }
+}
+
+.aviso-ocultas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  padding: var(--esp-2) var(--esp-3);
+  background: var(--color-nota);
+  color: var(--color-texto);
+  font-size: 13px;
+
+  button {
+    min-height: 32px;
+    padding: 0 var(--esp-2);
+    border: 0;
+    background: transparent;
+    color: var(--color-acento);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
 .fila-vacia {
   td {
     height: 33px;

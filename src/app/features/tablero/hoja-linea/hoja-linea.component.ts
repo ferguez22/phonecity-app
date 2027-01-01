@@ -12,6 +12,7 @@ import { Linea, Pieza } from '../../../core/models/linea.model';
 import { EstadoDef, esEstadoActual, getColor, getEtiqueta, tituloEstado } from '../../../core/estados/estados';
 import { diasDesde, haceDias } from '../../../core/utils/fecha.util';
 import { enlaceLlamada } from '../../../core/utils/telefono.util';
+import { lid } from '../../../core/utils/lid.util';
 
 @Component({
   selector: 'app-hoja-linea',
@@ -21,6 +22,7 @@ import { enlaceLlamada } from '../../../core/utils/telefono.util';
   styleUrl: './hoja-linea.component.scss',
 })
 export class HojaLineaComponent implements OnChanges {
+  readonly lid = lid;
   readonly linea = input.required<Linea>();
   readonly piezas = input<Pieza[]>([]);
   readonly total = input<number | null>(null);

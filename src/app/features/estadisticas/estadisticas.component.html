@@ -310,7 +310,7 @@
               @for (a of noConseguidos(); track a.id) {
                 <div class="fila" role="row">
                   <span class="fecha" role="cell">{{ a.textoFecha }}</span>
-                  <span class="id" role="cell"><a [routerLink]="['/linea', a.id]">L-{{ a.id }}</a></span>
+                  <span class="id" role="cell"><a [routerLink]="['/linea', a.id]">{{ lid(a) }}</a></span>
                   <span class="modelo" role="cell">{{ a.modelo ?? '—' }}</span>
                   <span class="articulo" role="cell">{{ a.articulo }}</span>
                   <span class="proveedor" role="cell">{{ a.proveedor ?? '—' }}</span>

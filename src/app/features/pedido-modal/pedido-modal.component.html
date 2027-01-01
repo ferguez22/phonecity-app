@@ -77,8 +77,8 @@
                       </button>
                       @if (abierta) {
                         <div class="pm-ids">
-                          @for (id of fila.ids; track id) {
-                            <a class="pm-id" [routerLink]="['/linea', id]">L-{{ id }}</a>
+                          @for (l of fila.lineas; track l.id) {
+                            <a class="pm-id" [routerLink]="['/linea', l.id]">{{ lid(l) }}</a>
                           }
                         </div>
                       }

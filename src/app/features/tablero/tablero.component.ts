@@ -27,8 +27,9 @@ import { Cliente } from '../../core/models/cliente.model';
 import { normalizar, soloDigitos, casaTodos, separarBusqueda, casaFrases, iniciales } from '../../core/utils/texto.util';
 import { limpiarTelefono, enlaceLlamada } from '../../core/utils/telefono.util';
 import { diasDesde, haceDias } from '../../core/utils/fecha.util';
+import { lid, lidConAnio } from '../../core/utils/lid.util';
 import { PrivacidadService } from '../../core/preferencias/privacidad.service';
-import { ESTADO_OPTIONS, EstadoDef, colorEstado, esEstadoActual, getColor, getEtiqueta, tituloEstado, estadoActualDef, siguientesDe, mensajeWhatsapp, tieneMensajeEspecifico} from '../../core/estados/estados';
+import { ESTADO_OPTIONS, EstadoDef, colorEstado, esEstadoActual, getColor, getEtiqueta, tituloEstado, estadoActualDef, siguientesDe, esTerminal, mensajeWhatsapp, tieneMensajeEspecifico} from '../../core/estados/estados';
 
 interface Boton { label: string; color?: string; texto?: string; filtros: LineaFiltros; filtroClient?: (l: Linea) => boolean; aplicaHistorial?: boolean; fasesHistorial?: string[];}
 
@@ -36,6 +37,7 @@ const slugFiltro = (label: string) => normalizar(label).replace(/[^a-z0-9]+/g, '
 
 type FilaTablero =
   | { tipo: 'divisor'; fecha: string; key: string }
+  | { tipo: 'ejercicio'; ejercicio: number; key: string }
   | { tipo: 'linea'; linea: Linea };
 
 @Component({
@@ -85,7 +87,8 @@ export class TableroComponent implements OnInit {
     const cacheado = this.cacheIndice.get(l);
     if (cacheado !== undefined) return cacheado;
     const texto = normalizar([
-      l.id,
+      lidConAnio(l),
+      lid(l),
       l.modelo,
       l.cliente_nombre,
       l.cliente_telefono,
@@ -94,7 +97,7 @@ export class TableroComponent implements OnInit {
       l.importe,
       getEtiqueta(l),
     ].filter((v) => v !== null && v !== undefined && v !== '').join(' | '));
-    const digitos = soloDigitos(`${l.id} ${l.cliente_telefono ?? ''} ${l.importe ?? ''} ${l.modelo ?? ''} ${l.notas ?? ''}`,);
+    const digitos = soloDigitos(`${l.numero} ${l.cliente_telefono ?? ''} ${l.importe ?? ''} ${l.modelo ?? ''} ${l.notas ?? ''}`,);
     const completo = `${texto} ${digitos}`;
     this.cacheIndice.set(l, completo);
     return completo;
@@ -131,7 +134,10 @@ export class TableroComponent implements OnInit {
   readonly avisarAbierto = signal(false);
   readonly modoAvisar = signal<ModoAvisar>('todos');
   readonly toastWa = signal<Linea | null>(null);
-  readonly divisorModo = inject(PreferenciasService).divisorModo;
+  readonly lid = lid;
+  private readonly preferencias = inject(PreferenciasService);
+  readonly divisorModo = this.preferencias.divisorModo;
+  readonly soloEsteAnio = computed(() => this.preferencias.ejercicioModo() === 'actual');
   readonly panelHistorial = signal<EntradaHistorial[]>([]);
   readonly panelCargando = signal(false);
   readonly edPiezasCargando = signal(false);
@@ -193,10 +199,26 @@ export class TableroComponent implements OnInit {
     return est?.id === 'reparado_avisado' || est?.id === 'no_reparable_avisado';
   });
 
+  readonly lineasVisibles = computed(() => {
+    if (!this.soloEsteAnio()) return this.lineas();
+    const actual = new Date().getFullYear();
+    return this.lineas().filter((l) => l.ejercicio === actual);
+  });
+
+  readonly abiertasOcultas = computed(() => {
+    if (!this.soloEsteAnio()) return 0;
+    const actual = new Date().getFullYear();
+    return this.lineas().filter((l) => l.ejercicio !== actual && !esTerminal(l)).length;
+  });
+
+  verTodosLosAnios(): void {
+    this.preferencias.setEjercicioModo('todos');
+  }
+
   readonly lineasFiltradas = computed(() => {
     const { terminos, frases } = separarBusqueda(this.busquedaAplicada());
-    if (terminos.length === 0 && frases.length === 0) return this.lineas();
-    return this.lineas().filter((l) => {
+    if (terminos.length === 0 && frases.length === 0) return this.lineasVisibles();
+    return this.lineasVisibles().filter((l) => {
       const indice = this.indiceDe(l);
       return casaTodos(indice, terminos) && casaFrases(indice, frases);
     });
@@ -216,7 +238,13 @@ export class TableroComponent implements OnInit {
     const conDivisor = this.mostrarDivisor();
     const out: FilaTablero[] = [];
     let ultimaFecha: string | null = null;
+    let ultimoEjercicio: number | null = null;
     for (const l of ls) {
+      if (ultimoEjercicio !== null && l.ejercicio !== ultimoEjercicio) {
+        out.push({ tipo: 'ejercicio', ejercicio: l.ejercicio, key: `ejercicio-${l.ejercicio}-${l.id}` });
+        ultimaFecha = null;
+      }
+      ultimoEjercicio = l.ejercicio;
       const f = l.fecha_entrada;
       if (conDivisor && f && f !== ultimaFecha) {
         out.push({ tipo: 'divisor', fecha: f, key: `div-${f}-${l.id}` });
@@ -229,13 +257,25 @@ export class TableroComponent implements OnInit {
 
   readonly gruposMovil = computed<GrupoDia[]>(() => {
     const ls = this.lineasFiltradas();
-    if (!this.mostrarDivisor()) return [{ clave: 'todas', titulo: null, lineas: ls }];
+    const porDia = this.mostrarDivisor();
     const grupos: GrupoDia[] = [];
+    let ultimoEjercicio: number | null = null;
     for (const l of ls) {
-      const f = l.fecha_entrada ?? '';
+      const f = porDia ? l.fecha_entrada ?? '' : '';
+      const clave = `${l.ejercicio}-${f}`;
       const ultimo = grupos[grupos.length - 1];
-      if (ultimo && ultimo.clave === `dia-${f}`) ultimo.lineas.push(l);
-      else grupos.push({ clave: `dia-${f}`, titulo: f ? this.formatoDivisor(f) : null, lineas: [l] });
+      if (ultimo && ultimo.clave === clave) {
+        ultimo.lineas.push(l);
+        continue;
+      }
+      const cambiaEjercicio = ultimoEjercicio !== null && l.ejercicio !== ultimoEjercicio;
+      grupos.push({
+        clave,
+        titulo: f ? this.formatoDivisor(f) : null,
+        ejercicio: cambiaEjercicio ? l.ejercicio : null,
+        lineas: [l],
+      });
+      ultimoEjercicio = l.ejercicio;
     }
     return grupos;
   });

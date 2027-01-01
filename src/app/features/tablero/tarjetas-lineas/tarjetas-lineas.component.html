@@ -1,4 +1,7 @@
 @for (g of grupos(); track g.clave) {
+  @if (g.ejercicio) {
+    <h2 class="ejercicio-titulo">{{ g.ejercicio }}</h2>
+  }
   <section class="dia">
     @if (g.titulo) {
       <div class="dia-titulo">{{ g.titulo }}</div>
@@ -14,7 +17,7 @@
         (keydown.enter)="abrir.emit(l)"
       >
         <div class="fila fila-1">
-          <strong class="lid">L-{{ l.id }}</strong>
+          <strong class="lid">{{ lid(l) }}</strong>
           <span class="estado">{{ getEtiqueta(l) }}</span>
           @if (l.fecha_entrada) {
             <span class="dias">{{ diasDesde(l.fecha_entrada) }}d</span>

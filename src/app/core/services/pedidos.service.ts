@@ -21,10 +21,17 @@ export interface HistorialDia extends Record<GrupoPedido, number> {
   fecha: string;
 }
 
+export interface LineaPedido {
+  id: number;
+  ejercicio: number;
+  numero: number;
+}
+
 export interface FilaHistorial {
   descripcion: string;
   cantidad: number;
   ids: number[];
+  lineas: LineaPedido[];
 }
 
 export interface HistorialDetalle {

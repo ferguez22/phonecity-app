@@ -26,6 +26,8 @@ export interface Pieza {
 export interface Linea {
   id: number;
   tienda_id: number;
+  ejercicio: number;
+  numero: number;
   flujo: Flujo;
   fase: Fase;
   // OJO: MariaDB devuelve los boolean como 0/1

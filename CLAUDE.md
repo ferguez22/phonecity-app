@@ -79,7 +79,7 @@ src/app/
 
 | Concepto | Detalle |
 |---|---|
-| Línea | Una reparación / pedido / venta. `id` = número de etiqueta física **L-XXXX** |
+| Línea | Una reparación / pedido / venta. `id` = clave interna (rutas y API). Número visible: `lid()` en `core/utils/lid.util.ts` → **L-45**, sin año. `lidConAnio()` (**L27-45**) solo para el código de barras y el buscador |
 | Flujo y fase | Máquina de estados: `flujo` + `fase` + flags `avisado`, `movil_en_tienda` |
 | Piezas | Una línea tiene N piezas (`linea_pieza`). El total de la línea = suma de piezas, bloqueado |
 | Historial | `linea_historial` registra cada cambio de estado (datos desde 26/06/2026) |

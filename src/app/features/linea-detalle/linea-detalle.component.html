@@ -3,7 +3,7 @@
     @if (pantalla.esMovil()) {
       <a class="cabecera-atras" routerLink="/tablero" [queryParams]="{ abrir: idRuta }">‹ Atrás</a>
     }
-    <h1>{{ linea() ? 'L-' + linea()!.id : 'Ficha de línea' }}</h1>
+    <h1>{{ linea() ? lid(linea()!) : 'Ficha de línea' }}</h1>
   </div>
   @if (pantalla.esMovil()) {
     <div class="cabecera-acciones">
@@ -26,7 +26,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start">
           <div>
-            <h5 class="mb-1">L-{{ l.id }} — {{ l.modelo ?? 'Sin modelo' }}</h5>
+            <h5 class="mb-1">{{ lid(l) }} — {{ l.modelo ?? 'Sin modelo' }}</h5>
             <span class="badge-estado px-2 py-1 rounded"
                   [style.background-color]="getColor(l)"
                   [title]="tituloEstado(l)">

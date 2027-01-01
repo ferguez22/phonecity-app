@@ -1,9 +1,9 @@
 @let l = linea();
 
-<app-hoja [etiqueta]="'Línea L-' + l.id" [conPie]="true" (cerrar)="cerrar.emit()">
+<app-hoja [etiqueta]="'Línea ' + lid(l)" [conPie]="true" (cerrar)="cerrar.emit()">
   <div hoja-cabecera class="cabecera" [style.--color-estado]="getColor(l)">
     <div class="cab-fila">
-      <strong class="lid">L-{{ l.id }}</strong>
+      <strong class="lid">{{ lid(l) }}</strong>
       <span class="estado" [title]="tituloEstado(l)">{{ getEtiqueta(l) }}</span>
     </div>
     <div class="cab-modelo">{{ l.modelo ?? 'Sin modelo' }}</div>

@@ -6,11 +6,13 @@ import { Linea } from '../../../core/models/linea.model';
 import { getColor, getEtiqueta } from '../../../core/estados/estados';
 import { limpiarTelefono } from '../../../core/utils/telefono.util';
 import { diasDesde } from '../../../core/utils/fecha.util';
+import { lid } from '../../../core/utils/lid.util';
 import { PrivacidadService } from '../../../core/preferencias/privacidad.service';
 
 export interface GrupoDia {
   clave: string;
   titulo: string | null;
+  ejercicio: number | null;
   lineas: Linea[];
 }
 
@@ -29,6 +31,7 @@ interface MenuTelefono {
   styleUrl: './tarjetas-lineas.component.scss',
 })
 export class TarjetasLineasComponent {
+  readonly lid = lid;
   readonly grupos = input.required<GrupoDia[]>();
   readonly abrir = output<Linea>();
 

@@ -1,4 +1,5 @@
 import { Linea } from '../models/linea.model';
+import { lid } from '../utils/lid.util';
 import { ESTILOS_ETIQUETA } from './etiqueta.estilos';
 
 export type TipoEtiqueta = 'dispositivo' | 'envio';
@@ -40,7 +41,7 @@ function hoy(): string {
 function cuerpoDispositivo(linea: Linea): string {
   return `
   <div class="banda">
-    <span class="principal">L-${linea.id}</span>
+    <span class="principal">${lid(linea)}</span>
     <span class="lateral">
       <span class="tienda">${TIENDA_ID}</span>
       <span class="fecha">${hoy()}</span>
@@ -60,7 +61,7 @@ function cuerpoEnvio(linea: Linea): string {
   </div>
   <div class="cuerpo">
     <div class="fila">
-      <span class="lid-medio">L-${linea.id}</span>
+      <span class="lid-medio">${lid(linea)}</span>
       <span class="meta">${TIENDA_ID} · ${hoy()}</span>
     </div>
     <div class="modelo">${esc(linea.modelo)}</div>
@@ -71,7 +72,7 @@ function cuerpoEnvio(linea: Linea): string {
 export function construirEtiqueta(linea: Linea, tipo: TipoEtiqueta): string {
   const cuerpo = tipo === 'envio' ? cuerpoEnvio(linea) : cuerpoDispositivo(linea);
   return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Etiqueta-${linea.id}</title>
+<html><head><meta charset="utf-8"><title>Etiqueta-${lid(linea)}</title>
 <style>${ESTILOS_ETIQUETA}</style></head>
 <body>${cuerpo}</body></html>`;
 }

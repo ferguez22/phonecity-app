@@ -8,6 +8,7 @@ import { PantallaService } from '../../core/layout/pantalla.service';
 import { VentanaComponent } from '../../core/layout/ventana/ventana.component';
 import { PrivacidadService } from '../../core/preferencias/privacidad.service';
 import { limpiarTelefono } from '../../core/utils/telefono.util';
+import { lid } from '../../core/utils/lid.util';
 
 export type ModoAvisar = 'todos' | 'reparado' | 'no_reparable';
 
@@ -19,6 +20,7 @@ export type ModoAvisar = 'todos' | 'reparado' | 'no_reparable';
   styleUrl: './avisar-modal.component.scss',
 })
 export class AvisarModalComponent implements OnInit {
+  readonly lid = lid;
   @Input() modo: ModoAvisar = 'todos';
   @Output() cerrado = new EventEmitter<boolean>();
 
@@ -82,7 +84,7 @@ export class AvisarModalComponent implements OnInit {
     this.aviso.set(null);
     const tel = limpiarTelefono(l.cliente_telefono);
     if (!tel) {
-      this.aviso.set(`L-${l.id} sin teléfono válido`);
+      this.aviso.set(`${lid(l)} sin teléfono válido`);
       return;
     }
     window.open(`https://wa.me/${tel}?text=${encodeURIComponent(mensajeWhatsapp(l))}`, '_blank');
@@ -97,7 +99,7 @@ export class AvisarModalComponent implements OnInit {
         this.huboEnvio = true;
       },
       error: () => {
-        this.aviso.set(`Error al marcar L-${l.id}`);
+        this.aviso.set(`Error al marcar ${lid(l)}`);
       },
     });
   }

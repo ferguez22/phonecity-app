@@ -90,6 +90,13 @@
   }
 </div>
 
+@if (abiertasOcultas(); as n) {
+  <div class="aviso-ocultas" role="status">
+    <span>{{ n === 1 ? "Hay 1 línea abierta" : "Hay " + n + " líneas abiertas" }} de otros años sin mostrar.</span>
+    <button type="button" (click)="verTodosLosAnios()">Ver todos los años</button>
+  </div>
+}
+
 <div class="table-area container-fluid" #tablaArea>
   @if (cargando()) {
     <div class="text-center text-muted py-5">Cargando...</div>
@@ -119,13 +126,17 @@
       <tbody>
         @for (
           fila of filas();
-          track fila.tipo === "divisor" ? fila.key : fila.linea.id
+          track fila.tipo === "linea" ? fila.linea.id : fila.key
         ) {
           @if (fila.tipo === "divisor") {
             <tr class="divisor-row">
               <td colspan="11" class="divisor-cell">
                 {{ formatoDivisor(fila.fecha) }}
               </td>
+            </tr>
+          } @else if (fila.tipo === "ejercicio") {
+            <tr class="ejercicio-row">
+              <td colspan="11" class="ejercicio-cell">{{ fila.ejercicio }}</td>
             </tr>
           } @else {
             @let linea = fila.linea;
@@ -135,7 +146,7 @@
               [style.--bs-table-bg]="getColor(linea)"
             >
               <td class="fw-bold td-id">
-                L-{{ linea.id }}
+                {{ lid(linea) }}
                 @if (linea.es_historico) {
                   <span class="badge-historico">Histórico</span>
                 }
@@ -167,7 +178,7 @@
                 <button
                   class="btn-expand"
                   [attr.data-fila-linea]="linea.id"
-                  [attr.aria-label]="'Abrir L-' + linea.id"
+                  [attr.aria-label]="'Abrir ' + lid(linea)"
                   (click)="toggleExpand(linea)"
                   type="button"
                 >
@@ -181,9 +192,9 @@
               <tr class="detalle-row">
                 <td colspan="11" class="detalle-cell">
                   <div class="detalle-panel" @expand>
-                    <article class="tarjeta-detalle" [style.--color-estado]="getColor(linea)" [attr.aria-label]="'Línea L-' + linea.id">
+                    <article class="tarjeta-detalle" [style.--color-estado]="getColor(linea)" [attr.aria-label]="'Línea ' + lid(linea)">
                       <header class="det-cabecera">
-                        <h2 class="det-lid">L-{{ linea.id }}</h2>
+                        <h2 class="det-lid">{{ lid(linea) }}</h2>
                         <span class="det-estado" [title]="tituloEstado(linea)">{{ getEtiqueta(linea) }}</span>
                         <span class="det-modelo" [title]="linea.modelo ?? ''">{{ linea.modelo ?? "Sin modelo" }}</span>
                         <span class="det-cliente" [title]="nombreCorto(linea.cliente_nombre) ?? 'TIENDA'">

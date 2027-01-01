@@ -17,9 +17,11 @@ export interface LineaFiltros {
   incluir_historial?: boolean;
   fases_historial?: string;
   cliente_id?: number;
+  ejercicio?: number;
+  numero?: number;
 }
 export type LineaPayload = Partial<Omit<Linea,
-  'id' | 'cliente_nombre' | 'cliente_telefono' | 'credenciales_borradas'
+  'id' | 'ejercicio' | 'numero' | 'cliente_nombre' | 'cliente_telefono' | 'credenciales_borradas'
 >>;
 
 @Injectable({ providedIn: 'root' })

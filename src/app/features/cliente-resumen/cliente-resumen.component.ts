@@ -4,6 +4,7 @@ import { Subject, switchMap, catchError, of } from 'rxjs';
 import { LineaService } from '../../core/services/linea.service';
 import { Linea } from '../../core/models/linea.model';
 import { esTerminal, getColor, getEtiqueta } from '../../core/estados/estados';
+import { lid } from '../../core/utils/lid.util';
 
 const RECIENTES = 8;
 
@@ -14,6 +15,7 @@ const RECIENTES = 8;
   styleUrl: './cliente-resumen.component.scss',
 })
 export class ClienteResumenComponent {
+  readonly lid = lid;
   @Input({ required: true }) set clienteId(id: number) {
     this.cargando.set(true);
     this.error.set(false);
