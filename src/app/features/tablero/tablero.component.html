@@ -129,9 +129,9 @@
             </tr>
           } @else {
             @let linea = fila.linea;
+            @if (expandedId() !== linea.id) {
             <tr
               class="fila-linea"
-              [class.expandida]="expandedId() === linea.id"
               [style.--bs-table-bg]="getColor(linea)"
             >
               <td class="fw-bold td-id">
@@ -166,7 +166,8 @@
               <td class="td-expand">
                 <button
                   class="btn-expand"
-                  [class.abierto]="expandedId() === linea.id"
+                  [attr.data-fila-linea]="linea.id"
+                  [attr.aria-label]="'Abrir L-' + linea.id"
                   (click)="toggleExpand(linea)"
                   type="button"
                 >
@@ -174,231 +175,219 @@
                 </button>
               </td>
             </tr>
+            }
 
             @if (expandedId() === linea.id) {
               <tr class="detalle-row">
                 <td colspan="11" class="detalle-cell">
                   <div class="detalle-panel" @expand>
-                    <div class="panel-grid">
-                      <section class="panel-sec panel-estado">
-                        <div class="panel-sec-title">Estado</div>
-                        <div class="estado-grid">
-                          @for (opt of chipsParaLinea(linea); track opt.id) {
-                            <button
-                              class="estado-chip"
-                              type="button"
-                              [class.activo]="esEstadoActual(opt, linea)"
-                              [style.--chip]="opt.color"
-                              [title]="opt.descripcion"
-                              [disabled]="guardando()"
-                              (click)="cambiarEstado(opt, linea)"
-                            >
-                              {{ opt.label }}
+                    <article class="tarjeta-detalle" [style.--color-estado]="getColor(linea)" [attr.aria-label]="'Línea L-' + linea.id">
+                      <header class="det-cabecera">
+                        <h2 class="det-lid">L-{{ linea.id }}</h2>
+                        <span class="det-estado" [title]="tituloEstado(linea)">{{ getEtiqueta(linea) }}</span>
+                        <span class="det-modelo" [title]="linea.modelo ?? ''">{{ linea.modelo ?? "Sin modelo" }}</span>
+                        <span class="det-cliente" [title]="nombreCorto(linea.cliente_nombre) ?? 'TIENDA'">
+                          {{ nombreCorto(linea.cliente_nombre) ?? "TIENDA" }}@if (telefonoCorto(linea.cliente_telefono); as tel) { · {{ tel }}}
+                        </span>
+                        @if (linea.fecha_entrada) {
+                          <span class="det-dato">entrada {{ fechaCorta(linea.fecha_entrada) }}</span>
+                        }
+                        @if (linea.importe != null) {
+                          <span class="det-dato det-importe">{{ linea.importe | number: "1.0-0" }} €</span>
+                        }
+                        @if (linea.fecha_entrada) {
+                          <span class="det-dato">{{ haceDias(linea.fecha_entrada) }}</span>
+                        }
+                        <button type="button" class="det-cerrar" aria-label="Cerrar detalle" title="Cerrar (Esc)" (click)="cerrarDetalle()">
+                          <app-icono nombre="cerrar" />
+                        </button>
+                      </header>
+
+                      <div class="det-cuerpo">
+                        <div class="det-col det-col-izq">
+                          <section class="det-sec">
+                            <h3 class="det-sec-titulo">Estado</h3>
+                            <div class="estado-fila">
+                              <app-progreso-estado class="estado-progreso" [linea]="linea" />
+                              <button type="button" class="det-enlace" [attr.aria-expanded]="estadoAbierto()" (click)="toggleEstadoAbierto()">
+                                Cambiar estado {{ estadoAbierto() ? "▴" : "▾" }}
+                              </button>
+                            </div>
+                            @if (estadoAbierto()) {
+                              <div class="estado-grid">
+                                @for (opt of chipsParaLinea(linea); track opt.id) {
+                                  <button
+                                    class="estado-chip"
+                                    type="button"
+                                    [class.activo]="esEstadoActual(opt, linea)"
+                                    [style.--chip]="opt.color"
+                                    [title]="opt.descripcion"
+                                    [disabled]="guardando()"
+                                    (click)="cambiarEstado(opt, linea)"
+                                  >
+                                    {{ opt.label }}
+                                  </button>
+                                }
+                              </div>
+                              <button type="button" class="btn btn-sm btn-link p-0 mt-1 ver-todos" (click)="toggleVerTodos()">
+                                {{ verTodos() ? "▲ Ver menos" : "▼ Ver todos los estados" }}
+                              </button>
+                            }
+                          </section>
+
+                          <section class="det-sec">
+                            <h3 class="det-sec-titulo">Datos</h3>
+                            <div class="campos-grid">
+                              <label class="campo">
+                                <span>Modelo</span>
+                                <app-modelo-input variante="panel" [(ngModel)]="edModelo" name="edModelo" />
+                              </label>
+                              <label class="campo">
+                                <span>Recogida prevista</span>
+                                <input type="datetime-local" [(ngModel)]="edRecogida" name="edRecogida" />
+                              </label>
+                            </div>
+                          </section>
+
+                          <section class="det-sec">
+                            <h3 class="det-sec-titulo">{{ etiquetaPiezasDe(linea) }}</h3>
+                            @if (edPiezasCargando()) {
+                              <span class="det-secundario">Cargando...</span>
+                            } @else {
+                              <div class="piezas-lista">
+                                @for (p of edPiezas; track p) {
+                                  <div class="pieza-fila">
+                                    <input
+                                      type="text"
+                                      class="pieza-desc"
+                                      [(ngModel)]="p.descripcion"
+                                      [ngModelOptions]="{ standalone: true }"
+                                      [attr.data-pieza-panel]="$index"
+                                      [attr.aria-label]="'Descripción ' + ($index + 1)"
+                                      placeholder="ej. Pantalla, Batería..."
+                                      (keydown.enter)="onEnterEdPieza($event, $index)"
+                                    />
+                                    <input
+                                      type="number"
+                                      class="pieza-imp"
+                                      [(ngModel)]="p.importe"
+                                      [ngModelOptions]="{ standalone: true }"
+                                      [attr.aria-label]="'Importe ' + ($index + 1) + ' en euros'"
+                                      min="0"
+                                      step="0.01"
+                                      placeholder="0,00"
+                                    />
+                                    <span class="pieza-eur" aria-hidden="true">€</span>
+                                    <button type="button" class="pieza-quitar" tabindex="-1" (click)="quitarEdPieza($index)" aria-label="Quitar">
+                                      <app-icono nombre="cerrar" />
+                                    </button>
+                                  </div>
+                                }
+                              </div>
+                              <div class="piezas-pie">
+                                <button type="button" class="det-enlace" (click)="anadirEdPieza()">+ Añadir</button>
+                                <div class="pieza-total">
+                                  <span>Total</span>
+                                  <strong>{{ totalEdPiezas != null ? (totalEdPiezas | number: "1.2-2") + " €" : "—" }}</strong>
+                                </div>
+                              </div>
+                            }
+                          </section>
+
+                          <section class="det-sec sec-historial">
+                            <h3 class="det-sec-titulo">Historial</h3>
+                            @if (panelCargando()) {
+                              <span class="det-secundario">Cargando...</span>
+                            } @else if (panelHistorial().length === 0) {
+                              <span class="det-secundario">Sin historial.</span>
+                            } @else {
+                              <app-historial-linea class="det-historial" [entradas]="panelHistorial()" />
+                            }
+                          </section>
+                        </div>
+
+                        <div class="det-col det-col-der">
+                          <section class="det-sec">
+                            <h3 class="det-sec-titulo">Cliente</h3>
+                            @if (clienteSelec() && !editandoCliente()) {
+                              @let c = clienteSelec()!;
+                              <div class="contacto">
+                                <span class="contacto-avatar" aria-hidden="true">{{ iniciales(nombreCorto(c.nombre)) }}</span>
+                                <span class="contacto-nombre" [title]="nombreCorto(c.nombre)">{{ nombreCorto(c.nombre) }}</span>
+                                <span class="contacto-tel">{{ telefonoCorto(c.telefono) ?? "Sin teléfono" }}</span>
+                                @if (c.telefono) {
+                                  <a class="det-boton" [href]="'tel:' + enlaceLlamada(c.telefono)">
+                                    <app-icono nombre="telefono" /> Llamar
+                                  </a>
+                                  <button type="button" class="det-boton accion-avisar" (click)="whatsappCliente(linea)">
+                                    <app-icono nombre="whatsapp" /> WhatsApp
+                                  </button>
+                                }
+                                <button type="button" class="det-enlace contacto-cambiar" aria-label="Cambiar cliente" (click)="cambiarCliente()">Cambiar</button>
+                              </div>
+                            } @else {
+                              <app-cliente-selector
+                                [cliente]="editandoCliente() ? null : clienteSelec()"
+                                (clienteChange)="onClienteChange($event)"
+                              />
+                              @if (editandoCliente()) {
+                                <button type="button" class="det-enlace" (click)="editandoCliente.set(false)">Cancelar</button>
+                              }
+                            }
+                          </section>
+
+                          <section class="det-sec sec-notas">
+                            <div class="det-sec-cab">
+                              <label class="det-sec-titulo" [for]="'notas-' + linea.id">Notas</label>
+                              <span class="insignia-interna">Interna · no se imprime</span>
+                            </div>
+                            <textarea
+                              class="det-notas"
+                              rows="10"
+                              [id]="'notas-' + linea.id"
+                              [(ngModel)]="edNotas"
+                              name="edNotas"
+                              placeholder="Sin notas"
+                            ></textarea>
+                          </section>
+
+                        </div>
+                      </div>
+
+                      <footer class="det-pie">
+                        <div class="det-pie-grupo">
+                          <button type="button" class="btn btn-sm btn-ticket accion-imprimir" (click)="imprimirTicket(linea)">
+                            <app-icono nombre="ticket" /> Ticket
+                          </button>
+                          <button type="button" class="btn btn-sm btn-ticket accion-imprimir" (click)="imprimirTicketSimple(linea)">
+                            <app-icono nombre="ticket" /> Ticket simple
+                          </button>
+                          <button type="button" class="btn btn-sm btn-ticket accion-imprimir" (click)="imprimirEtiqueta(linea)">
+                            <app-icono nombre="etiqueta" /> Etiqueta
+                          </button>
+                          @if (linea.taller) {
+                            <button type="button" class="btn btn-sm btn-ticket accion-imprimir" (click)="imprimirEtiquetaEnvio(linea)">
+                              <app-icono nombre="envio" /> Etiqueta envío
                             </button>
                           }
                         </div>
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-link p-0 mt-1 ver-todos"
-                          (click)="toggleVerTodos()"
-                        >
-                          {{
-                            verTodos()
-                              ? "▲ Ver menos"
-                              : "▼ Ver todos los estados"
-                          }}
-                        </button>
-                      </section>
-
-                      <section class="panel-sec">
-                        <div class="panel-sec-title">Datos</div>
-                        <div class="campos-grid">
-                          <label class="campo">
-                            <span>Modelo</span>
-                            <app-modelo-input
-                              variante="panel"
-                              [(ngModel)]="edModelo"
-                              name="edModelo"
-                            />
-                          </label>
-                          <label class="campo">
-                            <span>Tipo de cobro</span>
-                            <select
-                              [(ngModel)]="edTipoCobro"
-                              name="edTipoCobro"
-                            >
-                              <option value="normal">Normal</option>
-                              <option value="garantia">Garantía</option>
-                              <option value="presupuesto_taller">
-                                Presupuesto taller
-                              </option>
-                            </select>
-                          </label>
-                          <label class="campo">
-                            <span>Fecha entrada</span>
-                            <input
-                              type="date"
-                              [(ngModel)]="edFechaEntrada"
-                              name="edFechaEntrada"
-                            />
-                          </label>
-                          <label class="campo">
-                            <span>Recogida prevista</span>
-                            <input
-                              type="datetime-local"
-                              [(ngModel)]="edRecogida"
-                              name="edRecogida"
-                            />
-                          </label>
-                        </div>
-                        <div class="campo campo-full">
-                          <span>{{ etiquetaPiezasDe(linea) }}</span>
-                          @if (edPiezasCargando()) {
-                            <span class="text-muted small">Cargando...</span>
-                          } @else {
-                            <div class="piezas-lista">
-                              @for (p of edPiezas; track p) {
-                                <div class="pieza-fila">
-                                  <input
-                                    type="text"
-                                    [(ngModel)]="p.descripcion"
-                                    [ngModelOptions]="{ standalone: true }"
-                                    [attr.data-pieza-panel]="$index"
-                                    placeholder="ej. Pantalla, Batería..."
-                                    (keydown.enter)="
-                                      onEnterEdPieza($event, $index)
-                                    "
-                                  />
-                                  <input
-                                    type="number"
-                                    class="pieza-imp"
-                                    [(ngModel)]="p.importe"
-                                    [ngModelOptions]="{ standalone: true }"
-                                    min="0"
-                                    step="0.01"
-                                    placeholder="€"
-                                  />
-                                  <button
-                                    type="button"
-                                    class="pieza-quitar"
-                                    tabindex="-1"
-                                    (click)="quitarEdPieza($index)"
-                                    aria-label="Quitar"
-                                  >
-                                    ✕
-                                  </button>
-                                </div>
-                              }
-                            </div>
-                            <div class="piezas-pie">
-                              <button
-                                type="button"
-                                class="pieza-anadir"
-                                (click)="anadirEdPieza()"
-                              >
-                                + Añadir
-                              </button>
-                              <div class="pieza-total">
-                                <span>Total</span>
-                                <strong>{{
-                                  totalEdPiezas != null
-                                    ? (totalEdPiezas | number: "1.2-2") + " €"
-                                    : "—"
-                                }}</strong>
-                              </div>
-                            </div>
+                        <div class="det-pie-grupo det-pie-guardar">
+                          @if (errorPanel(); as msg) {
+                            <span class="error-panel" role="alert">{{ msg }}</span>
+                          } @else if (!hayCambiosPanel() && !guardando()) {
+                            <span class="det-sin-cambios">Sin cambios</span>
                           }
+                          <button
+                            type="button"
+                            class="det-guardar"
+                            [disabled]="guardando() || edPiezasCargando() || !hayCambiosPanel()"
+                            (click)="guardarDatos(linea)"
+                          >
+                            {{ guardando() ? "Guardando..." : "Guardar" }}
+                          </button>
                         </div>
-                      </section>
-
-                      <section class="panel-sec panel-cliente">
-                        <div class="panel-sec-title">Cliente</div>
-                        <app-cliente-selector
-                          [cliente]="clienteSelec()"
-                          (clienteChange)="onClienteChange($event)"
-                        />
-                        <label class="campo campo-full campo-notas">
-                          <span>Notas</span>
-                          <textarea
-                            rows="8"
-                            [(ngModel)]="edNotas"
-                            name="edNotas"
-                          ></textarea>
-                        </label>
-                      </section>
-
-                      <section class="panel-sec">
-                        <div class="panel-sec-title">Historial</div>
-                        @if (panelCargando()) {
-                          <span class="text-muted small">Cargando...</span>
-                        } @else if (panelHistorial().length === 0) {
-                          <span class="text-muted small">Sin historial.</span>
-                        } @else {
-                          <div class="historial-list">
-                            @for (h of panelHistorial(); track h.id) {
-                              <div class="historial-item">
-                                <span class="hist-fecha">{{ h.fecha | date:'dd/MM/yy HH:mm' }}</span>
-                                <span class="insignia-usuario pequena">{{ h.iniciales ?? '—' }}</span>
-                                <span class="hist-txt">{{ etiquetaHistorial(h) }}</span>
-                                @if (duracionHist($index); as dur) {
-                                <span class="hist-dur" title="Lo que duró este estado">{{ dur }}</span>
-                                }
-                                <span class="hist-edad" title="Tiempo transcurrido desde entonces">{{ antiguedadHist($index) }}</span>
-                              </div>
-                            }
-                          </div>
-                        }
-                      </section>
-                    </div>
-
-                    <div class="panel-acciones">
-                      <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        [disabled]="guardando() || edPiezasCargando() || !hayCambiosPanel()"
-                        (click)="guardarDatos(linea)"
-                      >
-                        {{ guardando() ? "Guardando..." : hayCambiosPanel() ? "Guardar datos" : "Sin cambios" }}
-                      </button>
-                      @if (errorPanel(); as msg) {
-                        <span class="error-panel" role="alert">{{ msg }}</span>
-                      }
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-ticket accion-imprimir"
-                        (click)="imprimirTicket(linea)"
-                      >
-                        <app-icono nombre="ticket" />
-                      Ticket
-                      </button>
-                      <button type="button" class="btn btn-sm btn-ticket accion-imprimir" (click)="imprimirTicketSimple(linea)">
-                        <app-icono nombre="ticket" />
-                    Ticket simple
-                    </button>
-              <button type="button" class="btn btn-sm btn-ticket accion-imprimir" (click)="imprimirEtiqueta(linea)">
-                      <app-icono nombre="etiqueta" /> Etiqueta
-                    </button>
-              @if (linea.taller) {
-              <button type="button" class="btn btn-sm btn-ticket accion-imprimir" (click)="imprimirEtiquetaEnvio(linea)">
-                      <app-icono nombre="envio" /> Etiqueta envío
-                    </button>
-              }
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-wa accion-avisar"
-                        (click)="enviarWhatsapp(linea)"
-                      >
-                        <app-icono nombre="whatsapp" />
-                        WhatsApp
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-link btn-sm"
-                        (click)="toggleExpand(linea)"
-                      >
-                        Cerrar
-                      </button>
-                    </div>
+                      </footer>
+                    </article>
                   </div>
                 </td>
               </tr>
@@ -442,6 +431,8 @@
     [chips]="chipsParaLinea(l)"
     [verTodos]="verTodos()"
     [guardando]="guardando()"
+    [historial]="panelHistorial()"
+    [cargandoHistorial]="panelCargando()"
     (cerrar)="expandedId.set(null)"
     (cambiarEstado)="cambiarEstado($event, l)"
     (toggleVerTodos)="toggleVerTodos()"

@@ -1,0 +1,15 @@
+<ol class="progreso" aria-label="Progreso de la línea">
+  @for (p of pasos(); track p.id) {
+    <li
+      class="paso"
+      [class.hecho]="p.estado === 'hecho'"
+      [class.actual]="p.estado === 'actual'"
+      [attr.aria-current]="p.estado === 'actual' ? 'step' : null"
+      [style.--paso]="p.color"
+      [title]="p.descripcion"
+    >
+      <span class="punto" aria-hidden="true"></span>
+      <span class="nombre">{{ p.corto }}</span>
+    </li>
+  }
+</ol>

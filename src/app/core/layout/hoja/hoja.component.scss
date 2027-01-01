@@ -108,6 +108,10 @@
     calc(var(--esp-5) + env(safe-area-inset-bottom)) calc(var(--esp-4) + env(safe-area-inset-left));
 }
 
+.con-pie .hoja-cuerpo {
+  padding-bottom: var(--esp-4);
+}
+
 @keyframes hoja-sube {
   from {
     transform: translateY(100%);

@@ -5,3 +5,8 @@ export function limpiarTelefono(tel: string | null): string | null {
   if (s.length === 9) s = '34' + s;
   return s;
 }
+
+export function enlaceLlamada(tel: string | null): string {
+  const internacional = limpiarTelefono(tel);
+  return internacional ? '+' + internacional : tel ?? '';
+}

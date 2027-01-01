@@ -12,21 +12,23 @@ import { LineaService, LineaFiltros, LineaPayload } from '../../core/services/li
 import { HistorialService, EntradaHistorial } from '../../core/services/historial.service';
 import { ClienteSelectorComponent } from '../cliente-selector/cliente-selector.component';
 import { ProveedorService, Proveedor } from '../../core/services/proveedor.service';
-import { Linea, TipoCobro, Pieza } from '../../core/models/linea.model';
+import { Linea, Pieza } from '../../core/models/linea.model';
 import { PedidoModalComponent } from '../pedido-modal/pedido-modal.component';
 import { ConsultaTallerModalComponent } from '../consulta-taller-modal/consulta-taller-modal.component';
 import { AvisarModalComponent, ModoAvisar } from '../avisar-modal/avisar-modal.component';
 import { ModeloInputComponent } from '../modelo-input/modelo-input.component';
 import { TarjetasLineasComponent, GrupoDia } from './tarjetas-lineas/tarjetas-lineas.component';
 import { HojaLineaComponent } from './hoja-linea/hoja-linea.component';
+import { ProgresoEstadoComponent } from './progreso-estado/progreso-estado.component';
+import { HistorialLineaComponent } from './historial-linea/historial-linea.component';
 import { TicketService } from '../../core/tickets/ticket.service';
 import { EtiquetaService } from '../../core/etiquetas/etiqueta.service';
 import { Cliente } from '../../core/models/cliente.model';
-import { normalizar, soloDigitos, casaTodos, separarBusqueda, casaFrases } from '../../core/utils/texto.util';
-import { limpiarTelefono } from '../../core/utils/telefono.util';
-import { diasDesde } from '../../core/utils/fecha.util';
+import { normalizar, soloDigitos, casaTodos, separarBusqueda, casaFrases, iniciales } from '../../core/utils/texto.util';
+import { limpiarTelefono, enlaceLlamada } from '../../core/utils/telefono.util';
+import { diasDesde, haceDias } from '../../core/utils/fecha.util';
 import { PrivacidadService } from '../../core/preferencias/privacidad.service';
-import { ESTADO_OPTIONS, EstadoDef, colorEstado, esEstadoActual, getColor, getEtiqueta, tituloEstado, etiquetaHistorialCompleta, estadoActualDef, siguientesDe, mensajeWhatsapp, tieneMensajeEspecifico} from '../../core/estados/estados';
+import { ESTADO_OPTIONS, EstadoDef, colorEstado, esEstadoActual, getColor, getEtiqueta, tituloEstado, estadoActualDef, siguientesDe, mensajeWhatsapp, tieneMensajeEspecifico} from '../../core/estados/estados';
 
 interface Boton { label: string; color?: string; texto?: string; filtros: LineaFiltros; filtroClient?: (l: Linea) => boolean; aplicaHistorial?: boolean; fasesHistorial?: string[];}
 
@@ -39,7 +41,7 @@ type FilaTablero =
 @Component({
   selector: 'app-tablero',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IconoComponent, PedidoModalComponent, ConsultaTallerModalComponent, AvisarModalComponent, ClienteSelectorComponent, ModeloInputComponent, TarjetasLineasComponent, HojaLineaComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconoComponent, PedidoModalComponent, ConsultaTallerModalComponent, AvisarModalComponent, ClienteSelectorComponent, ModeloInputComponent, TarjetasLineasComponent, HojaLineaComponent, ProgresoEstadoComponent, HistorialLineaComponent],
   templateUrl: './tablero.component.html',
   styleUrl: './tablero.component.scss',
   animations: [
@@ -62,8 +64,6 @@ export class TableroComponent implements OnInit {
   edModelo = '';
   edPiezas: Pieza[] = [{ descripcion: '', importe: null }];
   piezasLinea: Pieza[] = [];
-  edTipoCobro: TipoCobro = 'normal';
-  edFechaEntrada = '';
   edRecogida = '';
   edTelAlt = '';
   edNotas = '';
@@ -121,6 +121,8 @@ export class TableroComponent implements OnInit {
   readonly guardando = signal(false);
   readonly expandedId = signal<number | null>(null);
   readonly verTodos = signal(false);
+  readonly estadoAbierto = signal(false);
+  readonly editandoCliente = signal(false);
   readonly estadoActivo = signal<EstadoDef | null>(null);
   readonly filtrosExpandidos = signal(false);
   readonly incluirHistorial = signal(false);
@@ -361,12 +363,12 @@ export class TableroComponent implements OnInit {
     }
     this.expandedId.set(linea.id);
     this.verTodos.set(false);
+    this.estadoAbierto.set(false);
+    this.editandoCliente.set(false);
     this.errorPanel.set(null);
 
 
     this.edModelo = linea.modelo ?? '';
-    this.edTipoCobro = linea.tipo_cobro;
-    this.edFechaEntrada = linea.fecha_entrada ?? '';
     this.edRecogida = linea.fecha_recogida_prevista ?? '';
     this.edNotas = linea.notas ?? '';
 
@@ -403,6 +405,16 @@ export class TableroComponent implements OnInit {
     this.histSvc.get(linea.id).subscribe({
       next: (h) => { this.panelHistorial.set(h); this.panelCargando.set(false); },
       error: () => this.panelCargando.set(false),
+    });
+  }
+
+  cerrarDetalle(): void {
+    const id = this.expandedId();
+    if (id === null) return;
+    this.expandedId.set(null);
+    if (this.pantalla.esMovil()) return;
+    setTimeout(() => {
+      this.tablaArea.nativeElement.querySelector<HTMLElement>(`[data-fila-linea="${id}"]`)?.focus();
     });
   }
 
@@ -500,8 +512,6 @@ export class TableroComponent implements OnInit {
     return {
       modelo: this.edModelo || null,
       piezas: this.edPiezasLimpias(),
-      tipo_cobro: this.edTipoCobro,
-      fecha_entrada: this.edFechaEntrada || null,
       fecha_recogida_prevista: this.edRecogida || null,
       notas: this.edNotas || null,
       cliente_id: this.clienteSelec()?.id ?? null,
@@ -527,7 +537,7 @@ export class TableroComponent implements OnInit {
     if (this.guardando() || this.edPiezasCargando()) return;
     const payload = this.cambiosPanel();
     if (Object.keys(payload).length === 0) return;
-    if (!this.clienteSelec()) {
+    if (!this.clienteSelec() || this.editandoCliente()) {
       this.selectorCliente?.pedirCliente();
       return;
     }
@@ -568,39 +578,26 @@ export class TableroComponent implements OnInit {
   onClienteChange(c: Cliente | null): void {
     this.clienteSelec.set(c);
     this.errorPanel.set(null);
+    if (c) this.editandoCliente.set(false);
+  }
+
+  cambiarCliente(): void {
+    this.editandoCliente.set(true);
+    setTimeout(() => this.selectorCliente?.inputBuscar?.nativeElement.focus());
+  }
+
+  whatsappCliente(linea: Linea): void {
+    const c = this.clienteSelec();
+    this.enviarWhatsapp(c ? { ...linea, cliente_nombre: c.nombre, cliente_telefono: c.telefono } : linea);
+  }
+
+  toggleEstadoAbierto(): void {
+    this.estadoAbierto.update((v) => !v);
   }
 
   esEstadoActual(opt: EstadoDef, linea: Linea): boolean {
     return esEstadoActual(opt, linea);
   }
-// Tweak para tener los dias de antiguedad y duracion de cada entrada del historial de la linea. Para un vistazo rapido
-  etiquetaHistorial(h: EntradaHistorial): string {
-    return etiquetaHistorialCompleta(h);
-  }
-
-  duracionHist(i: number): string {
-    const hs = this.panelHistorial();
-    const sig = hs[i + 1];
-    if (!sig) return '';
-    const d = this.diasEntre(hs[i].fecha, sig.fecha);
-    return d === 0 ? '<1d' : `${d}d`;
-  }
-
-  antiguedadHist(i: number): string {
-    const hs = this.panelHistorial();
-    const h = hs[i];
-    if (!h) return '';
-    const d = this.diasEntre(h.fecha, new Date().toISOString());
-    return d === 0 ? 'hoy' : `hace ${d}d`;
-  }
-
-  private diasEntre(a: unknown, b: unknown): number {
-    const ta = new Date(String(a).replace(' ', 'T')).getTime();
-    const tb = new Date(String(b).replace(' ', 'T')).getTime();
-    if (Number.isNaN(ta) || Number.isNaN(tb)) return 0;
-    return Math.max(0, Math.floor((tb - ta) / 86_400_000));
-  }
-  // fin de Tweark para tener los dias de.....
   
   fechaCorta(fecha: string): string {
     const [, m, d] = fecha.split('-');
@@ -608,6 +605,9 @@ export class TableroComponent implements OnInit {
   }
 
   diasDesde = diasDesde;
+  haceDias = haceDias;
+  iniciales = iniciales;
+  enlaceLlamada = enlaceLlamada;
 
   chipsParaLinea(linea: Linea): EstadoDef[] {
     if (this.verTodos()) return this.estadoOptions;
@@ -723,7 +723,7 @@ export class TableroComponent implements OnInit {
       this.busquedaInput?.nativeElement?.focus();
     }
     if (e.key === 'Escape') {
-      if (this.expandedId() !== null) this.expandedId.set(null);
+      if (this.expandedId() !== null) this.cerrarDetalle();
       else if (this.busqueda()) this.limpiarBusqueda();
     }
   }

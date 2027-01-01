@@ -1,0 +1,14 @@
+<ol class="historial">
+  @for (e of eventos(); track e.h.id) {
+    <li class="evento" [style.--evento]="e.color">
+      <span class="punto" aria-hidden="true"></span>
+      <span class="fecha">{{ e.h.fecha | date: formatoFecha() }}</span>
+      <span class="insignia-usuario pequena">{{ e.h.iniciales ?? '—' }}</span>
+      <span class="texto">{{ e.etiqueta }}</span>
+      @if (e.duracion) {
+        <span class="duracion" title="Lo que duró este estado">{{ e.duracion }}</span>
+      }
+      <span class="edad" title="Tiempo transcurrido desde entonces">{{ e.edad }}</span>
+    </li>
+  }
+</ol>

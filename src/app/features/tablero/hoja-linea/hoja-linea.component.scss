@@ -34,13 +34,6 @@
   white-space: nowrap;
 }
 
-.dias {
-  flex-shrink: 0;
-  margin-left: auto;
-  color: var(--color-texto-2);
-  font-size: 14px;
-}
-
 .cab-modelo {
   font-weight: 600;
 }
@@ -162,12 +155,15 @@
 .notas {
   width: 100%;
   padding: var(--esp-2) var(--esp-3);
-  border: 1px solid var(--color-borde);
+  min-height: calc(3 * 1.5em + 2 * var(--esp-2) + 2px);
+  border: 1px solid var(--color-nota-borde);
   border-radius: var(--radio-s);
-  background: var(--color-superficie);
+  background: var(--color-nota);
   color: var(--color-texto);
   font: inherit;
   font-size: 16px;
+  line-height: 1.5;
+  field-sizing: content;
   resize: vertical;
 
   &:focus {
@@ -177,10 +173,97 @@
   }
 }
 
-.acciones {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.titulo-notas {
+  display: flex;
+  align-items: center;
   gap: var(--esp-2);
+}
+
+.insignia-interna {
+  padding: 2px var(--esp-2);
+  border-radius: 999px;
+  background: var(--color-campo);
+  color: var(--color-texto-2);
+  font-size: 12px;
+}
+
+.fila-historial {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-acento);
+    outline-offset: 2px;
+    border-radius: var(--radio-s);
+  }
+}
+
+.fh-titulo {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fh-resumen {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-texto-2);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fh-chevron {
+  flex-shrink: 0;
+  color: var(--color-texto-2);
+  font-size: 22px;
+  line-height: 1;
+
+  &.abierto {
+    transform: rotate(90deg);
+  }
+}
+
+.pie {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-3) calc(var(--esp-4) + env(safe-area-inset-right))
+    calc(var(--esp-3) + env(safe-area-inset-bottom)) calc(var(--esp-4) + env(safe-area-inset-left));
+  border-top: 1px solid var(--color-borde);
+  background: var(--color-superficie);
+
+  .boton {
+    gap: var(--esp-1);
+    padding: 0 var(--esp-2);
+    line-height: 1.15;
+    text-align: center;
+  }
+}
+
+.pie-fila {
+  display: grid;
+  gap: var(--esp-2);
+
+  &.dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &.tres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .boton {

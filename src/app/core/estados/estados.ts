@@ -249,3 +249,100 @@ export function mensajeWhatsapp(l: Linea): string {
   if (clave) return PLANTILLAS_WA[clave](l);
   return `Hola ${l.cliente_nombre || ''}! Soy Fernando de PhoneCity.`;
 }
+export type EstadoPaso = 'hecho' | 'actual' | 'pendiente';
+
+export interface Paso {
+  id: string;
+  corto: string;
+  descripcion: string;
+  color: string;
+  estado: EstadoPaso;
+}
+
+const NOMBRES_CORTOS: Record<string, string> = {
+  reparar: 'Reparar',
+  reparado_avisado: 'Reparado',
+  finalizado: 'Finalizado',
+  enviar_taller_phonestorm: 'Enviar a taller',
+  enviar_taller_infotec: 'Enviar a taller',
+  enviado_taller_phonestorm: 'En taller',
+  enviado_taller_infotec: 'En taller',
+  no_reparable_avisado: 'No reparable',
+  no_reparable_entregado: 'Entregado',
+  pedir_pieza_movil: 'Pedir',
+  pedir_pieza: 'Pedir',
+  pieza_pedida_movil: 'Pedida',
+  pieza_pedida: 'Pedida',
+  pieza_en_tienda: 'En tienda',
+  pedir_acc_apokin: 'Pedir',
+  pedir_acc_wephone: 'Pedir',
+  acc_pedido_apokin: 'Pedido',
+  acc_pedido_wephone: 'Pedido',
+  acc_en_tienda_apokin: 'En tienda',
+  acc_en_tienda_wephone: 'En tienda',
+  cancelado: 'Cancelado',
+  venta: 'Venta',
+  compra: 'Compra',
+};
+
+function caminoDe(l: Linea): string[] {
+  if (l.flujo === 'venta') return [l.subtipo === 'compra' ? 'compra' : 'venta'];
+  if (l.flujo === 'accesorio') {
+    const p = l.proveedor_nombre === 'Apokin' ? 'apokin' : 'wephone';
+    return [`pedir_acc_${p}`, `acc_pedido_${p}`, `acc_en_tienda_${p}`, 'finalizado'];
+  }
+  if (l.flujo === 'pieza') {
+    return l.movil_en_tienda
+      ? ['pedir_pieza_movil', 'pieza_pedida_movil', 'reparar']
+      : ['pedir_pieza', 'pieza_pedida', 'pieza_en_tienda', 'finalizado'];
+  }
+  if (l.fase === 'no_reparable') return ['reparar', 'no_reparable_avisado', 'no_reparable_entregado'];
+  if (l.taller) {
+    const t = l.taller.toLowerCase();
+    return ['reparar', `enviar_taller_${t}`, `enviado_taller_${t}`, 'reparado_avisado', 'finalizado'];
+  }
+  return ['reparar', 'reparado_avisado', 'finalizado'];
+}
+
+function pasoDe(def: EstadoDef, estado: EstadoPaso): Paso {
+  return { id: def.id, corto: NOMBRES_CORTOS[def.id] ?? def.label, descripcion: def.descripcion, color: def.color, estado };
+}
+
+function pasoSuelto(l: Linea): Paso {
+  const def = estadoActualDef(l);
+  return {
+    id: def?.id ?? 'actual',
+    corto: (def && NOMBRES_CORTOS[def.id]) ?? getEtiqueta(l),
+    descripcion: tituloEstado(l),
+    color: getColor(l),
+    estado: 'actual',
+  };
+}
+
+export function pasosDe(l: Linea): Paso[] {
+  if (l.fase === 'cancelado') return [pasoSuelto(l)];
+  const defs = caminoDe(l)
+    .map((id) => ESTADOS.find((e) => e.id === id))
+    .filter((e): e is EstadoDef => !!e);
+  const actual = estadoActualDef(l);
+  let i = actual ? defs.findIndex((d) => d.id === actual.id) : -1;
+  if (i === -1 && !actual) i = defs.findIndex((d) => d.fase === l.fase);
+  if (i === -1) {
+    const previos = defs.map((d) => pasoDe(d, 'hecho'));
+    return [...previos, pasoSuelto(l)];
+  }
+  return defs.map((d, j) => pasoDe(d, j < i ? 'hecho' : j === i ? 'actual' : 'pendiente'));
+}
+
+export function colorHistorial(h: {
+  flujo: string | null;
+  fase: string;
+  avisado: number;
+  movil_en_tienda: number;
+  subtipo: string | null;
+  taller: string | null;
+  proveedor_nombre: string | null;
+}): string {
+  const fake = { ...h, flujo: h.flujo ?? 'reparacion' } as unknown as Linea;
+  return getColor(fake);
+}

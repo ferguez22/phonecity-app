@@ -80,7 +80,10 @@ Se definen como variables CSS en `:root` (en `styles.scss`) y se usan siempre a 
 | `--color-borde` | Separadores | `rgba(0,0,0,0.08)` |
 | `--color-acento` | Acción principal, pestaña activa | `#0071e3` |
 | `--color-peligro` | Borrar, errores | `#d70015` |
-| `--color-exito` | Confirmaciones | `#1a7f37` |
+| `--color-exito` | Confirmaciones, botón Guardar | `#1a7f37` |
+| `--color-campo` | Fondo de campos sin borde, botones grises, avatar | `#f2f2f7` |
+| `--color-nota` | Fondo de las notas internas | `#fffbea` |
+| `--color-nota-borde` | Borde de las notas internas | `#f0e2a8` |
 
 Los colores de los **estados de línea** siguen saliendo de `estados.ts`; no se duplican aquí.
 
@@ -133,6 +136,16 @@ Es una herramienta interna de trabajo: cada acción lleva un color con significa
   - Se usa siempre `<app-ventana titulo="…" ancho="…">` (`core/layout/ventana`): en escritorio, ventana con cabecera y pie fijos y cuerpo con scroll; en móvil, `<app-hoja>`. Escape y clic fuera cierran. El pie se proyecta con `ngProjectAs="[ventana-pie]"` y `[conPie]="true"`.
   - Botones dentro: clase global `.boton-app` (+ `.pequeno`), con color de acción si aplica. Botón solo icono en filas: `.boton-icono`.
 - **Tablas en móvil:** se muestran como **tarjetas apiladas**, no como tabla. Cada tarjeta enseña lo esencial (L-ID, modelo, estado, cliente) y se abre al pulsar.
+- **Detalle de línea** (panel del tablero y hoja móvil):
+  - Escritorio: al abrir una línea, su fila desaparece y la tarjeta ocupa su sitio; al cerrar (✕ o Escape) vuelve la fila y el foco a su chevron. Tarjeta blanca (`--radio-l`, sombra suave, relleno 16 px; 8 px entre secciones en la columna izquierda y 12 px en la derecha) con franja superior de 3 px del color del estado.
+  - Cabecera en una sola fila desde 992 px: L-ID (26 px) · estado · modelo · cliente y teléfono (Privacidad) · entrada · total · hace N días · ✕. Si no cabe, se recorta el cliente.
+  - Rejilla desde 992 px: 55 % (Estado, Datos, Piezas, Historial) / 45 % (Cliente, Notas). Datos solo tiene Modelo y Recogida prevista: la fecha de entrada no se edita en el panel. Por debajo, una columna: Estado · Datos · Piezas · Cliente · Notas · Historial.
+  - Campos y piezas (descripción e importe) de 34 px en escritorio, sin borde sobre `--color-campo`; borde de acento solo al enfocar. En móvil se mantienen 44 px.
+  - Estado: barra de progreso (`app-progreso-estado`, máx. 420 px, pasos en `pasosDe()` de `estados.ts`) y "Cambiar estado ▾" en la misma fila.
+  - Cliente en una fila: iniciales · nombre · teléfono · Llamar y WhatsApp (32 px) · Cambiar.
+  - Notas internas con `--color-nota` e insignia "Interna": ocupan el alto restante de la columna derecha (mínimo 10 líneas en escritorio, 3 en móvil) y crecen con el contenido (`field-sizing: content`).
+  - Historial (`app-historial-linea`): una línea por evento en letra de 12 px — punto del color del estado · fecha · iniciales · texto · duración · hace N d. En móvil, dos líneas: datos arriba y el texto completo debajo.
+  - Móvil: acciones fijas fuera del scroll con `[hoja-pie]` y `[conPie]="true"` en `<app-hoja>`.
 - **Bootstrap:** se puede seguir usando la rejilla y las utilidades. Botones, inputs y modales nuevos usan estas reglas, no el aspecto Bootstrap.
 
 ## 7. Animación

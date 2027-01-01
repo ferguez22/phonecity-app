@@ -46,3 +46,7 @@ export function casaTodos(indice: string, terminos: string[]): boolean {
     return d.length >= 3 && indice.includes(d);
   });
 }
+export function iniciales(nombre: string | null | undefined): string {
+  const partes = (nombre ?? '').trim().split(/\s+/).filter(Boolean);
+  return partes.slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
+}
